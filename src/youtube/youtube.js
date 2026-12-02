@@ -4,20 +4,20 @@ import YTSearch from "youtube-api-search";
 const API_KEY = "AIzaSyDcRS0brje55KR9ZsWqJvcEulmblqez1OY";
 
 export const videoSearch = (term) =>
-    new Promise((resolve, reject) => {
-        if (!term) return resolve([]);
+  new Promise((resolve, reject) => {
+    if (!term) return resolve([]);
 
-        const opts = {
-            key: API_KEY,
-            term,
-            maxResults: 12,
-        };
+    const opts = {
+      key: API_KEY,
+      term,
+      maxResults: 12,
+    };
 
-        YTSearch(opts, (videos) => {
-            if (!videos) {
-                reject(new Error("Sem vídeos devolvidos do YouTube"));
-            } else {
-                resolve(videos);
-            }
-        });
+    YTSearch(opts, (videos) => {
+      if (!videos) {
+        reject(new Error("Sem vídeos devolvidos do YouTube"));
+      } else {
+        resolve(videos);
+      }
     });
+  });

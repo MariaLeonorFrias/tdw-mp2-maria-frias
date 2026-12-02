@@ -1,4 +1,3 @@
-
 import { render, screen } from "@testing-library/react";
 import App from "./App";
 import { onAuthStateChanged } from "firebase/auth";
@@ -17,7 +16,5 @@ test("apresenta o estado de carregamento inicial", () => {
 
   render(<App />);
 
-  expect(
-      screen.getByText("A carregar Career Hub...")
-  ).toBeInTheDocument();
+  expect(screen.getByText("A carregar Career Hub...")).toBeInTheDocument();
 });
