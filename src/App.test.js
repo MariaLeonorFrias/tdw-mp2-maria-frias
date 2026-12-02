@@ -1,8 +1,23 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
 
-test('renders learn react link', () => {
+import { render, screen } from "@testing-library/react";
+import App from "./App";
+import { onAuthStateChanged } from "firebase/auth";
+
+jest.mock("firebase/auth", () => ({
+  onAuthStateChanged: jest.fn(),
+  signOut: jest.fn(),
+}));
+
+jest.mock("./firebase/Firebaseconfig", () => ({
+  auth: {},
+}));
+
+test("apresenta o estado de carregamento inicial", () => {
+  onAuthStateChanged.mockReturnValue(() => {});
+
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(
+      screen.getByText("A carregar Career Hub...")
+  ).toBeInTheDocument();
 });
