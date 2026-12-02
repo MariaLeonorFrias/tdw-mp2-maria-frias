@@ -15,7 +15,7 @@ function Login() {
         setErro("");
         try {
             await signInWithEmailAndPassword(auth, email, senha);
-            navigate("/"); // Redireciona para a página da conta
+            navigate("/cms"); // Redireciona para a página da conta
         } catch (error) {
             setErro("Credenciais inválidas ou erro de conexão.");
         }
@@ -25,7 +25,7 @@ function Login() {
     const handleGoogle = async () => {
         try {
             await signInWithPopup(auth, new GoogleAuthProvider());
-            navigate("/conta"); // Redireciona para a página da conta
+            navigate("/cms");// Redireciona para a página da conta
         } catch (error) {
             setErro("Não foi possível autenticar pelo Google.");
         }

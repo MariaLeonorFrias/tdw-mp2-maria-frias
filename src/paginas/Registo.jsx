@@ -1,131 +1,152 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { createUserWithEmailAndPassword, updateProfile, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
-import { setDoc, doc } from "firebase/firestore";
-import { auth, db } from "../firebase/Firebaseconfig.js";
-import { geocodificarMorada } from '../maps/geocoding';
+
+import {
+    createUserWithEmailAndPassword,
+    updateProfile,
+    signInWithPopup,
+    GoogleAuthProvider
+} from "firebase/auth";
+
+import { auth } from "../firebase/Firebaseconfig.js";
 
 function Registo() {
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
-    const [morada, setMorada] = useState("");
     const [erro, setErro] = useState("");
-    const [erroMorada, setErroMorada] = useState("");
+    const [aRegistar, setARegistar] = useState(false);
 
     const navigate = useNavigate();
 
-    //vaLIDAÇÃO DA MORADA- rua x+ cidade
-    const moradaValida = (texto) => {
-        if (!texto) return false;
-        const trimmed = texto.trim();
-        if (trimmed.length < 8) return false;
-        const partes = trimmed.split(/\s+/);
-        if (partes.length < 2) return false; // pelo menos 2 palavras
-        return true;
-    };
-
+    // Registo com email e palavra-passe
     const handleRegisto = async (e) => {
         e.preventDefault();
+
         setErro("");
-        setErroMorada("");
+        setARegistar(true);
 
         try {
-
-            if (morada && !moradaValida(morada)) {
-                setErroMorada("O campo deve ter rua + cidade, ex: 'Rua X, Aveiro'.");
-                return;
-            }
-            const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
-            await updateProfile(userCredential.user, { displayName: nome });
-
-            let coords = { latitude: null, longitude: null };
-            if (morada.trim()) {
-                try {
-                    coords = await geocodificarMorada(morada.trim());
-                    console.log("✅ Registo: Morada geocodificada!");
-                } catch (geoError) {
-                    console.warn("⚠️ Geocoding falhou:", geoError.message);
-                }
-            }
-
-            await setDoc(doc(db, "users", userCredential.user.uid), {
-                nome,
+            const userCredential = await createUserWithEmailAndPassword(
+                auth,
                 email,
-                morada: morada.trim() || "",
-                latitude: coords.latitude,
-                longitude: coords.longitude,
-                photoURL: userCredential.user.photoURL || ""
+                senha
+            );
+
+            await updateProfile(userCredential.user, {
+                displayName: nome
             });
 
-            console.log("🎉 Registo COMPLETO:", { morada: morada.trim(), ...coords });
-            navigate("/");
+            console.log("Conta criada com sucesso!");
+
+            // A conta foi criada.
+            // O perfil profissional será preenchido posteriormente no CMS.
+            await auth.signOut();
+
+            navigate("/login");
+
         } catch (error) {
-            setErro("Erro ao registar: " + error.message);  // 👈 Usado!
+            console.error("Erro no registo:", error);
+
+            if (error.code === "auth/email-already-in-use") {
+                setErro("Este endereço de email já está registado.");
+            } else if (error.code === "auth/weak-password") {
+                setErro("A palavra-passe deve ter pelo menos 6 caracteres.");
+            } else if (error.code === "auth/invalid-email") {
+                setErro("O endereço de email não é válido.");
+            } else {
+                setErro("Não foi possível criar a conta. Tenta novamente.");
+            }
+
+        } finally {
+            setARegistar(false);
         }
     };
 
-    const handleGoogle = async () => {  // 👈 Usado no JSX
+    // Registo/autenticação com Google
+    const handleGoogle = async () => {
+        setErro("");
+        setARegistar(true);
+
         try {
-            await signInWithPopup(auth, new GoogleAuthProvider());
+            const provider = new GoogleAuthProvider();
+
+            await signInWithPopup(auth, provider);
+
+            // O utilizador fica autenticado através do Firebase.
             navigate("/");
+
         } catch (error) {
-            setErro("Não foi possível registar pelo Google.");
+            console.error("Erro na autenticação Google:", error);
+
+            setErro("Não foi possível autenticar através do Google.");
+
+        } finally {
+            setARegistar(false);
         }
     };
 
     return (
         <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-blue-50 py-20">
+
             <div className="bg-white p-10 rounded-3xl w-full max-w-md shadow-2xl border border-gray-100">
-                <h2 className="text-3xl text-green-600 font-bold mb-6">Criar conta</h2>
 
-                {/* ERRO usado aqui 👈 */}
-                {erro && <div className="mb-4 text-red-500">{erro}</div>}
+                <h2 className="text-3xl text-green-600 font-bold mb-2">
+                    Criar conta
+                </h2>
 
-                {/* FORM usado aqui 👈 */}
+                <p className="text-gray-500 mb-6">
+                    Cria a tua conta para começares a utilizar o Career Hub.
+                </p>
+
+                {erro && (
+                    <div className="mb-4 text-red-500 text-sm">
+                        {erro}
+                    </div>
+                )}
+
                 <form className="space-y-4" onSubmit={handleRegisto}>
+
                     <input
                         type="text"
-                        placeholder="Nome"
+                        placeholder="Nome completo"
                         required
                         value={nome}
-                        onChange={e => setNome(e.target.value)}  // 👈 Usado!
+                        onChange={(e) => setNome(e.target.value)}
                         className="w-full px-4 py-3 border rounded-lg bg-gray-50"
                         autoComplete="name"
                     />
+
                     <input
                         type="email"
-                        placeholder="E-mail"
+                        placeholder="Email"
                         required
                         value={email}
-                        onChange={e => setEmail(e.target.value)}  // 👈 Usado!
+                        onChange={(e) => setEmail(e.target.value)}
                         className="w-full px-4 py-3 border rounded-lg bg-gray-50"
                         autoComplete="email"
                     />
+
                     <input
                         type="password"
-                        placeholder="Senha"
+                        placeholder="Palavra-passe"
                         required
+                        minLength={6}
                         value={senha}
-                        onChange={e => setSenha(e.target.value)}
+                        onChange={(e) => setSenha(e.target.value)}
                         className="w-full px-4 py-3 border rounded-lg bg-gray-50"
                         autoComplete="new-password"
                     />
-                    <input
-                        type="text"
-                        placeholder="Morada (opcional)"
-                        value={morada}
-                        onChange={e => setMorada(e.target.value)}
-                        className="w-full px-4 py-3 border rounded-lg bg-gray-50"
-                    />
-                    {erroMorada && (
-                        <p className="text-sm text-red-500 mt-1">
-                            {erroMorada}
-                        </p>
-                    )}
-                    <button type="submit" className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold py-3 rounded-full hover:shadow-xl transition-all">
-                        Registar
+
+                    <button
+                        type="submit"
+                        disabled={aRegistar}
+                        className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold py-3 rounded-full hover:shadow-xl transition-all disabled:opacity-50"
+                    >
+                        {aRegistar ? "A criar conta..." : "Criar conta"}
                     </button>
+
                 </form>
 
                 <div className="my-6 flex items-center justify-between">
@@ -134,16 +155,34 @@ function Registo() {
                     <span className="block h-px bg-gray-200 w-2/5"></span>
                 </div>
 
-                {/* handleGoogle usado aqui 👈 */}
-                <button onClick={handleGoogle} className="w-full flex gap-3 items-center justify-center bg-white border py-3 rounded-full hover:shadow-xl transition-all font-semibold text-gray-700">
-                    <img src="/imagens/google_icon-PNG.png" alt="Google" className="w-5 h-5" /> Registar com Google
+                <button
+                    type="button"
+                    onClick={handleGoogle}
+                    disabled={aRegistar}
+                    className="w-full flex gap-3 items-center justify-center bg-white border py-3 rounded-full hover:shadow-xl transition-all font-semibold text-gray-700 disabled:opacity-50"
+                >
+                    <img
+                        src="/imagens/google_icon-PNG.png"
+                        alt="Google"
+                        className="w-5 h-5"
+                    />
+
+                    Registar com Google
                 </button>
 
-                {/* Link usado aqui 👈 */}
                 <div className="text-center mt-6">
-                    <span className="text-gray-500">Já tens conta? </span>
-                    <Link to="/login" className="text-green-600 font-semibold hover:underline">Entrar</Link>
+                    <span className="text-gray-500">
+                        Já tens conta?{" "}
+                    </span>
+
+                    <Link
+                        to="/login"
+                        className="text-green-600 font-semibold hover:underline"
+                    >
+                        Entrar
+                    </Link>
                 </div>
+
             </div>
         </section>
     );

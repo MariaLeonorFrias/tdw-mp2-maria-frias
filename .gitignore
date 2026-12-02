@@ -11,6 +11,9 @@ build/
 .env.*
 !.env.example
 
+.env.local
+.env.*.local
+
 # IDE
 .idea/
 .vscode/
@@ -49,3 +52,12 @@ coverage/
 .parcel-cache/
 .vite/
 .turbo/
+
+
+# Local installers
+*.dmg
+
+
+# Firebase credentials
+serviceAccount*.json
+firebase-adminsdk*.json
