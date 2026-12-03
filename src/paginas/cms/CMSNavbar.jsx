@@ -8,6 +8,7 @@ function CMSNavbar({ onLogout, user, isOpen, onToggle }) {
     { label: "Homepage", path: "/cms/homepage" },
     { label: "Projetos", path: "/cms/projetos" },
     { label: "Experiências", path: "/cms/experiencias" },
+    { label: "Learning Hub", path: "/cms/livros" },
   ];
 
   return (

@@ -27,6 +27,7 @@ const ExperienciasCMS = lazy(() => import("./paginas/cms/ExperienciasCMS"));
 const ProjetosCMS = lazy(() => import("./paginas/cms/ProjetosCMS"));
 const HomepageCMS = lazy(() => import("./paginas/cms/HomepageCMS"));
 const Dashboard = lazy(() => import("./paginas/cms/Dashboard"));
+const LivrosHub = lazy(() => import("./paginas/cms/LivrosHub"));
 
 class AppErrorBoundary extends React.Component {
   state = { hasError: false };
@@ -163,6 +164,7 @@ function App() {
               <Route path="/portfolio/:slug" element={<ProjetosDetalhe />} />
               <Route path="/detalhe" element={<ProjetosDetalhe />} />
               <Route path="/detalhe/:slug" element={<ProjetosDetalhe />} />
+              <Route path="/cms/livros" element={<LivrosHub />} />
 
               {/* Autenticação */}
               <Route
