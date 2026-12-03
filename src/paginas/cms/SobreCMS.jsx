@@ -21,7 +21,7 @@ const emptyForm = {
   cv_url: "",
 };
 
-function PerfilCMS() {
+  function SobreCMS() {
   const [formData, setFormData] = useState(emptyForm);
 
   const [loading, setLoading] = useState(true);
@@ -594,4 +594,4 @@ function PerfilCMS() {
   );
 }
 
-export default PerfilCMS;
+export default SobreCMS;

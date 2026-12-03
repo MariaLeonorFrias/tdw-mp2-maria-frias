@@ -22,7 +22,7 @@ const Experiencias = lazy(() => import("./paginas/Experiencias.jsx"));
 const ProjetosDetalhe = lazy(() => import("./paginas/paginas_secundarias/ProjetosDetalhe"));
 const Login = lazy(() => import("./paginas/Login"));
 const Registo = lazy(() => import("./paginas/Registo"));
-const PerfilCMS = lazy(() => import("./paginas/cms/PerfilCMS"));
+const SobreCMS = lazy(() => import("./paginas/cms/SobreCMS"));
 const ExperienciasCMS = lazy(() => import("./paginas/cms/ExperienciasCMS"));
 const ProjetosCMS = lazy(() => import("./paginas/cms/ProjetosCMS"));
 const HomepageCMS = lazy(() => import("./paginas/cms/HomepageCMS"));
@@ -164,7 +164,6 @@ function App() {
               <Route path="/portfolio/:slug" element={<ProjetosDetalhe />} />
               <Route path="/detalhe" element={<ProjetosDetalhe />} />
               <Route path="/detalhe/:slug" element={<ProjetosDetalhe />} />
-              <Route path="/cms/livros" element={<LivrosHub />} />
 
               {/* Autenticação */}
               <Route
@@ -180,14 +179,11 @@ function App() {
               {/* Área privada */}
               <Route element={<ProtectedRoute user={user} />}>
                 <Route element={<CMSLayout onLogout={handleLogout} user={user} />}>
-                  <Route path="/cms/perfil" element={<PerfilCMS />} />
-
+                  <Route path="/cms/perfil" element={<SobreCMS />} />
                   <Route path="/cms/experiencias" element={<ExperienciasCMS />} />
-
                   <Route path="/cms/projetos" element={<ProjetosCMS />} />
-
                   <Route path="/cms/homepage" element={<HomepageCMS />} />
-
+                  <Route path="/cms/livros" element={<LivrosHub />} />
                   <Route path="/cms" element={<Dashboard />} />
                 </Route>
               </Route>
