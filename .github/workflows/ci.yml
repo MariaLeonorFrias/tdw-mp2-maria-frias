@@ -1,6 +1,5 @@
 
 name: CI - React Application
-
 on:
   push:
     branches:
@@ -76,6 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint, format, test]
     if: github.ref == 'refs/heads/main'
+
 
     steps:
       - name: Checkout repository
