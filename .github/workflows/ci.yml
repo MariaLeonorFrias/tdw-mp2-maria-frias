@@ -1,5 +1,6 @@
 
 name: CI - React Application
+
 on:
   push:
     branches:
@@ -76,7 +77,6 @@ jobs:
     needs: [lint, format, test]
     if: github.ref == 'refs/heads/main'
 
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -90,23 +90,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build application
-        run:
-          if [ -z "$REACT_APP_SUPABASE_URL" ]; then
-          echo "::error::REACT_APP_SUPABASE_URL is missing"
-          exit 1
-          fi
-          
-          if [ -z "$REACT_APP_SUPABASE_PUBLISHABLE_KEY" ]; then
-          echo "::error::REACT_APP_SUPABASE_PUBLISHABLE_KEY is missing"
-          exit 1
-          fi
-          
+      - name: Verify Supabase configuration
+        env:
+          SUPABASE_URL: ${{ vars.REACT_APP_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.REACT_APP_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          echo "Checking Supabase configuration..."
+
+          test -n "$SUPABASE_URL" || {
+            echo "::error::Supabase URL is missing"
+            exit 1
+          }
+
+          test -n "$SUPABASE_KEY" || {
+            echo "::error::Supabase publishable key is missing"
+            exit 1
+          }
+
           echo "Supabase configuration is available."
+
+      - name: Build application
+        run: npm run build
         env:
           REACT_APP_SUPABASE_URL: ${{ vars.REACT_APP_SUPABASE_URL }}
           REACT_APP_SUPABASE_PUBLISHABLE_KEY: ${{ vars.REACT_APP_SUPABASE_PUBLISHABLE_KEY }}
-
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
