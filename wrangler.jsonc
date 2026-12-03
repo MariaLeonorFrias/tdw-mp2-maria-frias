@@ -1,0 +1,9 @@
+
+{
+  "name": "tdw-mp2-maria-frias",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "single-page-application"
+  }
+}
