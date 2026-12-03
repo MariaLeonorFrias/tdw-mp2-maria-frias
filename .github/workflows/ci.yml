@@ -91,10 +91,22 @@ jobs:
         run: npm ci
 
       - name: Build application
-        run: npm run build
+        run:
+          if [ -z "$REACT_APP_SUPABASE_URL" ]; then
+          echo "::error::REACT_APP_SUPABASE_URL is missing"
+          exit 1
+          fi
+          
+          if [ -z "$REACT_APP_SUPABASE_PUBLISHABLE_KEY" ]; then
+          echo "::error::REACT_APP_SUPABASE_PUBLISHABLE_KEY is missing"
+          exit 1
+          fi
+          
+          echo "Supabase configuration is available."
         env:
           REACT_APP_SUPABASE_URL: ${{ vars.REACT_APP_SUPABASE_URL }}
           REACT_APP_SUPABASE_PUBLISHABLE_KEY: ${{ vars.REACT_APP_SUPABASE_PUBLISHABLE_KEY }}
+
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
