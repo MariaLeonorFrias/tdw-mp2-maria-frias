@@ -2,7 +2,15 @@
 import React from "react";
 import BookCard from "./BookCard";
 
-function BookGrid({ books, loading, error, onBookClick }) {
+function BookGrid({
+                      books,
+                      loading,
+                      error,
+                      onBookClick,
+                      favoriteIds = [],
+                      onToggleFavorite,
+                      favoriteLoadingIds = [],
+                  }) {
     if (loading) {
         return (
             <div className="py-16 text-center" role="status">
@@ -36,6 +44,9 @@ function BookGrid({ books, loading, error, onBookClick }) {
                     key={book.id}
                     book={book}
                     onClick={onBookClick}
+                    isFavorite={favoriteIds.includes(book.id)}
+                    onToggleFavorite={onToggleFavorite}
+                    favoriteLoading={favoriteLoadingIds.includes(book.id)}
                 />
             ))}
         </div>

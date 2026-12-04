@@ -5,9 +5,12 @@ import { Link, NavLink } from "react-router-dom";
 function CMSNavbar({ onLogout, user, isOpen, onToggle }) {
   const portfolioNavigation = [
     { label: "Homepage", path: "/cms/homepage" },
-    { label: "Sobre", path: "/cms/perfil" },
+    { label: "Sobre", path: "/cms/sobre" },
     { label: "Projetos", path: "/cms/projetos" },
     { label: "Experiências", path: "/cms/experiencias" },
+
+
+
   ];
 
   const resourcesNavigation = [
@@ -106,11 +109,22 @@ function CMSNavbar({ onLogout, user, isOpen, onToggle }) {
                   <div className="flex flex-col items-center text-center mb-5">
                     <div className="w-16 h-16 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden">
                       {user?.photoURL ? (
-                          <img
-                              src={user.photoURL}
-                              alt="Fotografia de perfil"
-                              className="w-full h-full object-cover"
-                          />
+                          <NavLink
+                              to="/cms/biblioteca"
+                              aria-label="Abrir perfil"
+                              title="Perfil"
+                              className="w-16 h-16 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden hover:ring-2 hover:ring-gray-300 transition-all cursor-pointer"
+                          >
+                            {user?.photoURL ? (
+                                <img
+                                    src={user.photoURL}
+                                    alt="Fotografia de perfil"
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <span className="text-gray-400 text-2xl">○</span>
+                            )}
+                          </NavLink>
                       ) : (
                           <span className="text-gray-400 text-2xl">○</span>
                       )}

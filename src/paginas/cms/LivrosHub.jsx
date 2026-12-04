@@ -4,6 +4,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
     searchBooks,
     getBookById,
+    getUserLibrary,
+    saveBookToLibrary,
+    updateBookCollections,
     BOOK_CATEGORIES,
 } from "../../supabase/services/livrosService";
 
@@ -29,6 +32,17 @@ function LivrosHub() {
         useState(false);
     const [recommendationQuery, setRecommendationQuery] = useState("");
 
+    // Biblioteca pessoal
+    const [libraryItems, setLibraryItems] = useState([]);
+    const [favoriteLoadingIds, setFavoriteLoadingIds] = useState([]);
+    const [favoriteError, setFavoriteError] = useState("");
+
+    const favoriteIds = libraryItems
+        .filter((item) => item.is_favorite)
+        .map((item) => item.google_book_id)
+        .filter(Boolean);
+
+    // Carregar livros da Google Books
     const loadBooks = useCallback(async (searchOptions = {}) => {
         setLoading(true);
         setError("");
@@ -45,13 +59,79 @@ function LivrosHub() {
         }
     }, []);
 
+    // Carregar biblioteca pessoal do utilizador
+    const loadLibrary = useCallback(async () => {
+        try {
+            const items = await getUserLibrary();
+            setLibraryItems(items);
+        } catch (err) {
+            console.error("Erro ao carregar a biblioteca:", err);
+            setFavoriteError(
+                err.message || "Não foi possível carregar os favoritos."
+            );
+        }
+    }, []);
+
     useEffect(() => {
         loadBooks({
             query: "design",
             orderBy: "newest",
             maxResults: 12,
         });
-    }, [loadBooks]);
+
+        loadLibrary();
+    }, [loadBooks, loadLibrary]);
+
+    // Adicionar ou remover favoritos
+    const handleToggleFavorite = async (book) => {
+        if (!book?.id) return;
+
+        setFavoriteError("");
+
+        setFavoriteLoadingIds((current) =>
+            [...current, book.id]
+        );
+
+        try {
+            const existingItem = libraryItems.find(
+                (item) => item.google_book_id === book.id
+            );
+
+            if (existingItem) {
+                const updatedItem = await updateBookCollections(
+                    existingItem.id,
+                    {
+                        isFavorite: !existingItem.is_favorite,
+                    }
+                );
+
+                setLibraryItems((current) =>
+                    current.map((item) =>
+                        item.id === updatedItem.id ? updatedItem : item
+                    )
+                );
+            } else {
+                const savedItem = await saveBookToLibrary(book, {
+                    isFavorite: true,
+                });
+
+                setLibraryItems((current) => [
+                    ...current,
+                    savedItem,
+                ]);
+            }
+        } catch (err) {
+            console.error("Erro ao atualizar favoritos:", err);
+
+            setFavoriteError(
+                err.message || "Não foi possível atualizar os favoritos."
+            );
+        } finally {
+            setFavoriteLoadingIds((current) =>
+                current.filter((id) => id !== book.id)
+            );
+        }
+    };
 
     const handleSearch = () => {
         setActiveSection("explorar");
@@ -124,7 +204,9 @@ function LivrosHub() {
                 });
 
                 setRecommendations(
-                    result.books.filter((item) => item.id !== details.id).slice(0, 6)
+                    result.books
+                        .filter((item) => item.id !== details.id)
+                        .slice(0, 6)
                 );
             } catch (recommendationError) {
                 console.error(
@@ -172,13 +254,9 @@ function LivrosHub() {
         <div className="space-y-10">
             {/* Cabeçalho */}
             <header>
-
-
                 <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
                     Learning Hub
                 </h1>
-
-
             </header>
 
             {/* Navegação */}
@@ -219,6 +297,16 @@ function LivrosHub() {
                 loading={loading}
             />
 
+            {/* Mensagem de erro dos favoritos */}
+            {favoriteError && (
+                <div
+                    className="p-3 rounded-lg bg-red-50 text-red-600 text-sm"
+                    role="alert"
+                >
+                    {favoriteError}
+                </div>
+            )}
+
             {/* Resultados */}
             <section>
                 <div className="flex items-center justify-between mb-6">
@@ -242,6 +330,9 @@ function LivrosHub() {
                     loading={loading || loadingDetails}
                     error={error}
                     onBookClick={handleBookClick}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={handleToggleFavorite}
+                    favoriteLoadingIds={favoriteLoadingIds}
                 />
             </section>
         </div>
