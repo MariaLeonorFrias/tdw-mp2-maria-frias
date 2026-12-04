@@ -1,6 +1,8 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import CalendarWidget from "../components_dashboard/CalendarWidget";
 
 function Dashboard() {
   // Dados provisórios — serão ligados ao Supabase posteriormente.
@@ -178,56 +180,23 @@ function Dashboard() {
         {/* ORGANIZAÇÃO */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-          {/* CALENDÁRIO */}
-          <div className="border border-gray-200 rounded-xl p-6">
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">
-                  Organização
-                </p>
-                <h2 className="text-xl font-semibold">
-                  O teu calendário
-                </h2>
-              </div>
+          return (
+          <GoogleOAuthProvider
+              clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}
+          >
+            <div className="space-y-10">
 
-              <span className="text-xs border border-gray-200 px-3 py-1.5 rounded-full text-gray-500">
-              Google Calendar
-            </span>
+              {/* Mantém aqui o restante conteúdo da tua Dashboard */}
+
+              <CalendarWidget />
+
             </div>
+          </GoogleOAuthProvider>
+          );
 
-            <div className="min-h-64 bg-gray-50 rounded-lg flex flex-col items-center justify-center text-center p-8">
-              <div className="w-12 h-12 border border-gray-200 rounded-full flex items-center justify-center mb-5 bg-white">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="21"
-                    height="21"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-gray-400"
-                >
-                  <rect x="3" y="4" width="18" height="17" rx="2" />
-                  <path d="M16 2v4M8 2v4M3 10h18" />
-                </svg>
-              </div>
 
-              <h3 className="font-medium text-gray-800">
-                A tua agenda num só lugar.
-              </h3>
 
-              <p className="text-sm text-gray-500 mt-2 max-w-xs leading-relaxed">
-                Consulta os teus próximos eventos, reuniões e compromissos
-                através da integração com o Google Calendar.
-              </p>
 
-              <span className="mt-5 text-xs text-gray-400">
-              Integração a desenvolver
-            </span>
-            </div>
-          </div>
 
           {/* ATIVIDADE RECENTE */}
           <div className="border border-gray-200 rounded-xl p-6">

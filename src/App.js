@@ -28,7 +28,7 @@ const ProjetosCMS = lazy(() => import("./paginas/cms/ProjetosCMS"));
 const HomepageCMS = lazy(() => import("./paginas/cms/HomepageCMS"));
 const Dashboard = lazy(() => import("./paginas/cms/Dashboard"));
 const LivrosHub = lazy(() => import("./paginas/cms/LivrosHub"));
-
+const PerfilCMS = lazy(() => import("./paginas/cms/PerfilCMS"));
 class AppErrorBoundary extends React.Component {
   state = { hasError: false };
 
@@ -179,12 +179,14 @@ function App() {
               {/* Área privada */}
               <Route element={<ProtectedRoute user={user} />}>
                 <Route element={<CMSLayout onLogout={handleLogout} user={user} />}>
-                  <Route path="/cms/perfil" element={<SobreCMS />} />
+                  <Route path="/cms/sobre" element={<SobreCMS />} />
                   <Route path="/cms/experiencias" element={<ExperienciasCMS />} />
                   <Route path="/cms/projetos" element={<ProjetosCMS />} />
                   <Route path="/cms/homepage" element={<HomepageCMS />} />
                   <Route path="/cms/livros" element={<LivrosHub />} />
+                  <Route path="/cms/sobre" element={<SobreCMS />} />
                   <Route path="/cms" element={<Dashboard />} />
+                  <Route path="/cms/biblioteca" element={<PerfilCMS />} />
                 </Route>
               </Route>
 
