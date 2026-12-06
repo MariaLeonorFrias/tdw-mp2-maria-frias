@@ -10,6 +10,7 @@ import {
   getSignedUrl,
   STORAGE_BUCKETS,
 } from "../../supabase/storageService";
+import styles from "../cms_css/ProjetosCMS.module.css";
 
 const emptyForm = {
   full_name: "",
@@ -353,129 +354,36 @@ const emptyForm = {
     }
   }
 
-  const inputClass =
-    "mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-gray-600 focus:ring-2 focus:ring-gray-200";
-
   const displayedImage = imagePreviewUrl || storedImageUrl;
 
   return (
-    <section className="mx-auto max-w-3xl">
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Gestão do perfil</h1>
-
-        <p className="mt-2 text-sm leading-6 text-gray-500">
-          Gere os dados profissionais e de contacto apresentados no teu portefólio.
-        </p>
+    <section className={`${styles.page} ${styles.profilePage}`}>
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Sobre Mim</h1>
+          <p className={styles.description}>Gestão de página</p>
+        </div>
       </header>
 
       {loading ? (
-        <p
-          className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500"
-          role="status"
-        >
+        <p className={styles.loading} role="status">
           A carregar os dados do perfil...
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Fotografia e CV */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-900">Imagem e currículo</h2>
-
-            {/* Fotografia */}
-            <div className="mt-5">
-              <label className="text-sm font-medium text-gray-700">Fotografia de perfil</label>
-
-              <div className="mt-3 flex items-center gap-5">
-                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
-                  {displayedImage ? (
-                    <img
-                      src={displayedImage}
-                      alt="Pré-visualização do perfil"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-gray-400">
-                      Sem imagem
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex-1">
-                  <input
-                    id="profile_image"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleImageChange}
-                    className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
-                  />
-
-                  <p className="mt-2 text-xs text-gray-500">JPG, PNG ou WebP. Máximo 5 MB.</p>
-
-                  {selectedImage && (
-                    <p className="mt-2 text-xs text-green-700">
-                      Nova imagem selecionada: {selectedImage.name}
-                    </p>
-                  )}
-                </div>
+        <form onSubmit={handleSubmit} className={styles.profileForm}>
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>01 — Identificação</p>
+                <h2 className={styles.editorSectionTitle}>Apresentação profissional</h2>
+                <p className={styles.editorSectionDescription}>
+                  Define a identidade e apresentação profissional.
+                </p>
               </div>
             </div>
-
-            {/* CV */}
-            <div className="mt-6 border-t border-gray-100 pt-5">
-              <label htmlFor="cv_file" className="text-sm font-medium text-gray-700">
-                Curriculum Vitae
-              </label>
-
-              {formData.cv_url && (
-                <div className="mt-3 flex items-center gap-3 rounded-md border border-gray-200 bg-gray-50 p-3">
-                  <span className="text-xl">📄</span>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-800">CV guardado</p>
-
-                    <p className="truncate text-xs text-gray-500">
-                      {formData.cv_url.split("/").pop()}
-                    </p>
-                  </div>
-
-                  {cvPreviewUrl && (
-                    <a
-                      href={cvPreviewUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-medium text-blue-600 hover:underline"
-                    >
-                      Consultar
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <input
-                id="cv_file"
-                type="file"
-                accept="application/pdf,.pdf"
-                onChange={handleCVChange}
-                className="mt-3 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
-              />
-
-              <p className="mt-2 text-xs text-gray-500">Documento PDF. Máximo 10 MB.</p>
-
-              {selectedCV && (
-                <p className="mt-2 text-xs text-green-700">
-                  Novo CV selecionado: {selectedCV.name}
-                </p>
-              )}
-            </div>
-          </section>
-
-          {/* Informação profissional */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-900">Informação profissional</h2>
-
-            <div className="mt-5 space-y-5">
-              <div>
-                <label htmlFor="full_name" className="text-sm font-medium text-gray-700">
+            <div className={styles.fieldGrid}>
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="full_name">
                   Nome completo
                 </label>
 
@@ -486,12 +394,12 @@ const emptyForm = {
                   autoComplete="name"
                   value={formData.full_name}
                   onChange={handleChange}
-                  className={inputClass}
+                  className={styles.input}
                 />
               </div>
 
-              <div>
-                <label htmlFor="professional_title" className="text-sm font-medium text-gray-700">
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="professional_title">
                   Título profissional
                 </label>
 
@@ -501,13 +409,13 @@ const emptyForm = {
                   type="text"
                   value={formData.professional_title}
                   onChange={handleChange}
-                  className={inputClass}
+                  className={styles.input}
                   placeholder="Ex.: Designer de comunicação"
                 />
               </div>
 
-              <div>
-                <label htmlFor="biography" className="text-sm font-medium text-gray-700">
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="biography">
                   Biografia
                 </label>
 
@@ -517,20 +425,26 @@ const emptyForm = {
                   rows={6}
                   value={formData.biography}
                   onChange={handleChange}
-                  className={inputClass}
+                  className={styles.input}
                   placeholder="Escreve uma breve apresentação profissional."
                 />
               </div>
             </div>
           </section>
 
-          {/* Contacto */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-900">Contacto</h2>
-
-            <div className="mt-5 space-y-5">
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
               <div>
-                <label htmlFor="location" className="text-sm font-medium text-gray-700">
+                <p className={styles.eyebrow}>02 — Contacto</p>
+                <h2 className={styles.editorSectionTitle}>Informação de contacto</h2>
+                <p className={styles.editorSectionDescription}>
+                  Informação de contacto apresentada no portefólio.
+                </p>
+              </div>
+            </div>
+            <div className={styles.fieldGrid}>
+              <div className={styles.field}>
+                <label htmlFor="location">
                   Localização
                 </label>
 
@@ -541,13 +455,13 @@ const emptyForm = {
                   autoComplete="address-level2"
                   value={formData.location}
                   onChange={handleChange}
-                  className={inputClass}
+                  className={styles.input}
                   placeholder="Ex.: Lisboa, Portugal"
                 />
               </div>
 
-              <div>
-                <label htmlFor="email" className="text-sm font-medium text-gray-700">
+              <div className={styles.field}>
+                <label htmlFor="email">
                   Email de contacto
                 </label>
 
@@ -558,32 +472,94 @@ const emptyForm = {
                   autoComplete="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className={inputClass}
+                  className={styles.input}
                   placeholder="nome@exemplo.pt"
                 />
               </div>
             </div>
           </section>
 
-          {/* Mensagens */}
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>03 — Ficheiros</p>
+                <h2 className={styles.editorSectionTitle}>Fotografia e currículo</h2>
+                <p className={styles.editorSectionDescription}>
+                  Gere a fotografia de perfil e o currículo.
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.profileFileGrid}>
+              <div className={styles.field}>
+                <label htmlFor="profile_image">Fotografia de perfil</label>
+                <div className={styles.profileImageRow}>
+                  <div className={styles.profileImagePreview}>
+                    {displayedImage ? (
+                      <img src={displayedImage} alt="Pré-visualização do perfil" />
+                    ) : (
+                      <div className={styles.profileImagePlaceholder}>Sem imagem</div>
+                    )}
+                  </div>
+                  <div className={styles.profileFileControls}>
+                    <input
+                      id="profile_image"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleImageChange}
+                      className={styles.fileInput}
+                    />
+                    <p className={styles.helpText}>JPG, PNG ou WebP. Máximo 5 MB.</p>
+                    {selectedImage && (
+                      <p className={styles.uploadName}>Nova imagem selecionada: {selectedImage.name}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="cv_file">Curriculum Vitae</label>
+                {formData.cv_url && (
+                  <div className={styles.documentCard}>
+                    <span className={styles.documentIcon} aria-hidden="true">PDF</span>
+                    <div className={styles.documentInfo}>
+                      <p className={styles.documentStatus}>CV guardado</p>
+                      <p className={styles.documentName}>{formData.cv_url.split("/").pop()}</p>
+                    </div>
+                    {cvPreviewUrl && (
+                      <a href={cvPreviewUrl} target="_blank" rel="noopener noreferrer" className={styles.documentLink}>
+                        Consultar
+                      </a>
+                    )}
+                  </div>
+                )}
+                <input
+                  id="cv_file"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={handleCVChange}
+                  className={styles.fileInput}
+                />
+                <p className={styles.helpText}>Documento PDF. Máximo 10 MB.</p>
+                {selectedCV && (
+                  <p className={styles.uploadName}>Novo CV selecionado: {selectedCV.name}</p>
+                )}
+              </div>
+            </div>
+          </section>
+
           {errorMessage && (
-            <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-              {errorMessage}
-            </p>
+            <p className={`${styles.message} ${styles.errorMessage}`} role="alert">{errorMessage}</p>
           )}
-
           {successMessage && (
-            <p className="rounded-md bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
-              {successMessage}
-            </p>
+            <p className={`${styles.message} ${styles.successMessage}`} role="status">{successMessage}</p>
           )}
 
-          {/* Guardar */}
-          <div className="flex justify-end">
+          <div className={styles.formActions}>
             <button
               type="submit"
               disabled={saving || !firebaseUid}
-              className="rounded-md bg-gray-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className={styles.primaryButton}
             >
               {saving ? "A guardar..." : "Guardar alterações"}
             </button>
