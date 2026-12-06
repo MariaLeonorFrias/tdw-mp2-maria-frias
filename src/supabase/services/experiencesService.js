@@ -103,6 +103,7 @@ async function deleteSectionImages(paths = []) {
 // EXPERIÊNCIAS PÚBLICAS
 // --------------------------------------------------
 
+// Obter experiências publicadas
 export async function getPublishedExperiences(limit = 3) {
   const { data, error } = await supabase
       .from("experiences")
@@ -141,6 +142,138 @@ export async function getExperienceSections(experienceId) {
   if (error) throw error;
 
   return (data || []).map(formatSection);
+}
+
+// --------------------------------------------------
+// EXPERIÊNCIAS NO CMS
+// --------------------------------------------------
+
+// Obter todas as experiências pertencentes ao utilizador
+export async function getCMSExperiences(firebaseUid) {
+  if (!firebaseUid) {
+    throw new Error("É necessário um utilizador autenticado.");
+  }
+
+  const { data, error } = await supabase
+      .from("experiences")
+      .select("*")
+      .eq("firebase_uid", firebaseUid)
+      .order("display_order", { ascending: true })
+      .order("start_date", { ascending: false });
+
+  if (error) throw error;
+
+  return (data || []).map(formatExperience);
+}
+
+// Criar ou atualizar uma experiência
+export async function saveExperience({
+                                       experienceId = null,
+                                       firebaseUid,
+                                       experienceData,
+                                     }) {
+  if (!firebaseUid) {
+    throw new Error("É necessário um utilizador autenticado.");
+  }
+
+  if (!experienceData) {
+    throw new Error("Não foram fornecidos dados para guardar.");
+  }
+
+  const dataToSave = {
+    ...experienceData,
+    firebase_uid: firebaseUid,
+    updated_at: new Date().toISOString(),
+  };
+
+  let result;
+
+  if (experienceId) {
+    // Atualizar uma experiência existente
+    result = await supabase
+        .from("experiences")
+        .update(dataToSave)
+        .eq("id", experienceId)
+        .eq("firebase_uid", firebaseUid)
+        .select()
+        .single();
+  } else {
+    // Criar uma nova experiência como rascunho
+    result = await supabase
+        .from("experiences")
+        .insert({
+          ...dataToSave,
+          status: "RASCUNHO",
+        })
+        .select()
+        .single();
+  }
+
+  if (result.error) throw result.error;
+
+  return formatExperience(result.data);
+}
+
+// Publicar ou retirar a publicação de uma experiência
+export async function updateExperienceStatus({
+                                               experienceId,
+                                               firebaseUid,
+                                               status,
+                                             }) {
+  if (!firebaseUid) {
+    throw new Error("É necessário um utilizador autenticado.");
+  }
+
+  if (!["PUBLICADO", "RASCUNHO"].includes(status)) {
+    throw new Error("Estado de publicação inválido.");
+  }
+
+  const { data, error } = await supabase
+      .from("experiences")
+      .update({
+        status,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", experienceId)
+      .eq("firebase_uid", firebaseUid)
+      .select("id")
+      .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+    throw new Error("Experiência não encontrada ou sem autorização.");
+  }
+
+  return data;
+}
+
+// Eliminar uma experiência
+export async function deleteExperience({
+                                         experienceId,
+                                         firebaseUid,
+                                       }) {
+  if (!firebaseUid) {
+    throw new Error("É necessário um utilizador autenticado.");
+  }
+
+  const { data, error } = await supabase
+      .from("experiences")
+      .delete()
+      .eq("id", experienceId)
+      .eq("firebase_uid", firebaseUid)
+      .select("id, image_path")
+      .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+    throw new Error(
+        "A experiência não foi encontrada ou não pode ser eliminada."
+    );
+  }
+
+  return data;
 }
 
 // --------------------------------------------------

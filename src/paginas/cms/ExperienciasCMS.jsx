@@ -5,8 +5,7 @@ import ExperienceTabs from "../components_experiencias/ExperienceTabs";
 import ExperienceForm from "../components_experiencias/ExperienceForm";
 import ExperienceEditorModal from "../components_experiencias/ExperienceEditorModal";
 import ExperienceList from "../components_experiencias/ExperienceList";
-import useExperiencesCMS from "../components_experiencias/useExperiencesCMS";
-
+import useExperiencesCMS from "../../supabase/hooks/useExperiencesCMS";
 import { getPublicUrl, STORAGE_BUCKETS } from "../../supabase/storageService";
 import styles from "../cms_css/ProjetosCMS.module.css";
 

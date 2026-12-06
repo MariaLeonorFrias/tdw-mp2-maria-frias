@@ -179,7 +179,6 @@ function App() {
               {/* Área privada */}
               <Route element={<ProtectedRoute user={user} />}>
                 <Route element={<CMSLayout onLogout={handleLogout} user={user} />}>
-                  <Route path="/cms/sobre" element={<SobreCMS />} />
                   <Route path="/cms/experiencias" element={<ExperienciasCMS />} />
                   <Route path="/cms/projetos" element={<ProjetosCMS />} />
                   <Route path="/cms/homepage" element={<HomepageCMS />} />

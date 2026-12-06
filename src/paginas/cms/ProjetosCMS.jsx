@@ -16,8 +16,7 @@ import ProjectForm from "../components_projetos/ProjectForm";
 import ProjectSectionsEditor from "../components_projetos/ProjectSectionsEditor";
 import ContentCMS from "../components_shared/ContentCMS";
 
-import useProjectsCMS from "../components_projetos/useProjectsCMS";
-
+import useProjectsCMS from "../../supabase/hooks/useProjectsCMS";
 // --------------------------------------------------
 // CONFIGURAÇÃO DO PROJETO
 // --------------------------------------------------

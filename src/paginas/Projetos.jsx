@@ -1,56 +1,18 @@
-
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+
 import { getPublishedProjects } from "../supabase/services/projectsService";
-
 function Projetos() {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [retryCount, setRetryCount] = useState(0);
-
-  // --------------------------------------------------
-  // RECOLHA DE DADOS - MANTER A LÓGICA EXISTENTE
-  // --------------------------------------------------
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadProjects() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const data = await getPublishedProjects();
-
-        if (isMounted) {
-          setProjects(data);
-        }
-      } catch (err) {
-        console.error("Erro ao carregar projetos:", err);
-
-        if (isMounted) {
-          setError(
-              "Não foi possível carregar os projetos. Tenta novamente mais tarde."
-          );
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadProjects();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [retryCount]);
-
-  // --------------------------------------------------
-  // INTERFACE
-  // --------------------------------------------------
+  const {
+    data: projects = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["projects", "published"],
+    queryFn: getPublishedProjects,
+  });
 
   return (
       <div className="min-h-screen bg-white">
@@ -99,7 +61,7 @@ function Projetos() {
                 </h2>
               </div>
 
-              {!loading && !error && (
+              {!isLoading && !isError && (
                   <p className="text-xs text-gray-400">
                     {projects.length}{" "}
                     {projects.length === 1 ? "projeto" : "projetos"}
@@ -109,7 +71,7 @@ function Projetos() {
             </div>
 
             {/* CARREGAMENTO */}
-            {loading && (
+            {isLoading && (
                 <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
                   {[1, 2, 3, 4].map((item) => (
@@ -128,16 +90,16 @@ function Projetos() {
             )}
 
             {/* ERRO */}
-            {!loading && error && (
+            {!isLoading && isError && (
                 <div className="rounded-xl border border-red-100 bg-red-50 p-8 text-center">
 
                   <p className="text-sm text-red-700">
-                    {error}
+                    Não foi possível carregar os projetos. Tenta novamente mais tarde.
                   </p>
 
                   <button
                       type="button"
-                      onClick={() => setRetryCount((count) => count + 1)}
+                      onClick={() => refetch()}
                       className="mt-4 text-sm font-medium text-red-800 underline"
                   >
                     Tentar novamente
@@ -147,7 +109,7 @@ function Projetos() {
             )}
 
             {/* SEM PROJETOS */}
-            {!loading && !error && projects.length === 0 && (
+            {!isLoading && !isError && projects.length === 0 && (
                 <div className="rounded-xl border border-dashed border-gray-300 px-6 py-20 text-center">
 
                   <h3 className="text-xl font-medium text-gray-800">
@@ -162,7 +124,7 @@ function Projetos() {
             )}
 
             {/* GRELHA DE PROJETOS */}
-            {!loading && !error && projects.length > 0 && (
+            {!isLoading && !isError && projects.length > 0 && (
 
                 <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 

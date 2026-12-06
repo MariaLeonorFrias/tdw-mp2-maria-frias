@@ -1,21 +1,34 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from "@tanstack/react-query";
 import { onAuthStateChanged } from "firebase/auth";
+
 import { auth } from "../../firebase/Firebaseconfig";
-import { supabase } from "../../supabase/supabaseService";
+
+import {
+    getCMSExperiences,
+    getCMSExperienceSections,
+    saveExperience,
+    updateExperienceStatus,
+    deleteExperience,
+    saveExperienceSection,
+    deleteExperienceSection,
+} from "../services/experiencesService";
 
 import {
     uploadFile,
     deleteFile,
     getPublicUrl,
     STORAGE_BUCKETS,
-} from "../../supabase/storageService";
+} from "../storageService";
 
-import {
-    getCMSExperienceSections,
-    saveExperienceSection,
-    deleteExperienceSection,
-} from "../../supabase/services/experiencesService";
+// --------------------------------------------------
+// CONFIGURAÇÃO
+// --------------------------------------------------
 
 const emptyForm = {
     title: "",
@@ -29,7 +42,18 @@ const emptyForm = {
     display_order: 0,
 };
 
-const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
+const allowedImageTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+];
+
+const inputClass =
+    "mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-gray-600 focus:ring-2 focus:ring-gray-200";
+
+// --------------------------------------------------
+// FUNÇÕES AUXILIARES
+// --------------------------------------------------
 
 function createSectionId() {
     return `new-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -56,21 +80,41 @@ function normalizeSectionForEditor(section) {
     };
 }
 
+// --------------------------------------------------
+// HOOK
+// --------------------------------------------------
+
 export default function useExperiencesCMS() {
-    const [experiences, setExperiences] = useState([]);
-    const [formData, setFormData] = useState(emptyForm);
+    const queryClient = useQueryClient();
+
+    // ------------------------------------------------
+    // AUTENTICAÇÃO
+    // ------------------------------------------------
 
     const [firebaseUid, setFirebaseUid] = useState(null);
+    const [authLoading, setAuthLoading] = useState(true);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                setFirebaseUid(null);
+                setAuthLoading(false);
+                return;
+            }
+
+            setFirebaseUid(user.uid);
+            setAuthLoading(false);
+        });
+
+        return unsubscribe;
+    }, []);
+
+    // ------------------------------------------------
+    // ESTADO DO FORMULÁRIO
+    // ------------------------------------------------
+
+    const [formData, setFormData] = useState(emptyForm);
     const [editingId, setEditingId] = useState(null);
-
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
-    const [savingSections, setSavingSections] = useState(false);
-    const [loadingSections, setLoadingSections] = useState(false);
-    const [actionExperienceId, setActionExperienceId] = useState(null);
-
-    const [errorMessage, setErrorMessage] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
 
     const [showForm, setShowForm] = useState(false);
     const [activeStatus, setActiveStatus] = useState("PUBLICADO");
@@ -79,20 +123,92 @@ export default function useExperiencesCMS() {
     const [imagePreview, setImagePreview] = useState(null);
     const [currentImagePath, setCurrentImagePath] = useState(null);
     const [removeImage, setRemoveImage] = useState(false);
+
     const [pendingImageCleanup, setPendingImageCleanup] = useState([]);
 
-    const [sections, setSections] = useState([]);
+    // ------------------------------------------------
+    // ESTADO DAS SECÇÕES
+    // ------------------------------------------------
 
-    const inputClass =
-        "mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-gray-600 focus:ring-2 focus:ring-gray-200";
+    const [sections, setSections] = useState([]);
+    const [loadingSections, setLoadingSections] = useState(false);
+    const [savingSections, setSavingSections] = useState(false);
+
+    // ------------------------------------------------
+    // MENSAGENS E ESTADOS DE AÇÃO
+    // ------------------------------------------------
+
+    const [saving, setSaving] = useState(false);
+    const [actionExperienceId, setActionExperienceId] = useState(null);
+
+    const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+
+    // ------------------------------------------------
+    // TANSTACK QUERY - EXPERIÊNCIAS DO CMS
+    // ------------------------------------------------
+
+    const experiencesQuery = useQuery({
+        queryKey: ["cms", "experiences", firebaseUid],
+        queryFn: () => getCMSExperiences(firebaseUid),
+        enabled: !!firebaseUid && !authLoading,
+    });
+
+    const experiences = useMemo(
+        () => experiencesQuery.data ?? [],
+        [experiencesQuery.data]
+    );
+
+    const loading =
+        authLoading ||
+        (!!firebaseUid && experiencesQuery.isLoading);
+
+    // ------------------------------------------------
+    // TRATAMENTO DE ERROS DA QUERY
+    // ------------------------------------------------
+
+    useEffect(() => {
+        if (!authLoading && !firebaseUid) {
+            setErrorMessage(
+                "Inicia sessão para gerir as tuas experiências."
+            );
+            return;
+        }
+
+        if (experiencesQuery.isError) {
+            console.error(
+                "Erro ao carregar experiências:",
+                experiencesQuery.error
+            );
+
+            setErrorMessage(
+                "Não foi possível carregar as experiências."
+            );
+        }
+    }, [
+        authLoading,
+        firebaseUid,
+        experiencesQuery.isError,
+        experiencesQuery.error,
+    ]);
+
+    // ------------------------------------------------
+    // FILTROS DE EXPERIÊNCIAS
+    // ------------------------------------------------
 
     const publishedExperiences = useMemo(
-        () => experiences.filter((item) => item.status === "PUBLICADO"),
+        () =>
+            experiences.filter(
+                (item) => item.status === "PUBLICADO"
+            ),
         [experiences]
     );
 
     const draftExperiences = useMemo(
-        () => experiences.filter((item) => item.status !== "PUBLICADO"),
+        () =>
+            experiences.filter(
+                (item) => item.status !== "PUBLICADO"
+            ),
         [experiences]
     );
 
@@ -101,45 +217,127 @@ export default function useExperiencesCMS() {
             ? publishedExperiences
             : draftExperiences;
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            setLoading(true);
-            setErrorMessage("");
+    // ------------------------------------------------
+    // INVALIDAÇÃO DA CACHE
+    // ------------------------------------------------
 
-            if (!user) {
-                setFirebaseUid(null);
-                setExperiences([]);
-                setErrorMessage("Inicia sessão para gerir as tuas experiências.");
-                setLoading(false);
-                return;
+    const invalidateExperienceQueries = useCallback(
+        async (experienceId = null) => {
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: ["cms", "experiences"],
+                }),
+
+                queryClient.invalidateQueries({
+                    queryKey: ["experiences"],
+                }),
+
+                queryClient.invalidateQueries({
+                    queryKey: ["experience"],
+                }),
+
+                queryClient.invalidateQueries({
+                    queryKey: ["projects"],
+                }),
+            ]);
+
+            if (experienceId) {
+                await queryClient.invalidateQueries({
+                    queryKey: [
+                        "cms",
+                        "experience-sections",
+                        firebaseUid,
+                        experienceId,
+                    ],
+                });
+
+                await queryClient.invalidateQueries({
+                    queryKey: ["experience-sections", experienceId],
+                });
             }
+        },
+        [queryClient, firebaseUid]
+    );
 
-            setFirebaseUid(user.uid);
-            await loadExperiences(user.uid);
-        });
+    // ------------------------------------------------
+    // MUTATION - GUARDAR EXPERIÊNCIA
+    // ------------------------------------------------
 
-        return unsubscribe;
-    }, []);
+    const saveExperienceMutation = useMutation({
+        mutationFn: saveExperience,
 
-    async function loadExperiences(uid) {
-        try {
-            const { data, error } = await supabase
-                .from("experiences")
-                .select("*")
-                .eq("firebase_uid", uid)
-                .order("display_order", { ascending: true })
-                .order("start_date", { ascending: false });
+        onSuccess: async (savedExperience) => {
+            await invalidateExperienceQueries(savedExperience.id);
+        },
+    });
 
-            if (error) throw error;
+    // ------------------------------------------------
+    // MUTATION - PUBLICAR EXPERIÊNCIA
+    // ------------------------------------------------
 
-            setExperiences(data || []);
-        } catch (error) {
-            console.error("Erro ao carregar experiências:", error);
-            setErrorMessage("Não foi possível carregar as experiências.");
-        } finally {
-            setLoading(false);
+    const updateStatusMutation = useMutation({
+        mutationFn: updateExperienceStatus,
+
+        onSuccess: async (_, variables) => {
+            await invalidateExperienceQueries(variables.experienceId);
+        },
+    });
+
+    // ------------------------------------------------
+    // MUTATION - ELIMINAR EXPERIÊNCIA
+    // ------------------------------------------------
+
+    const deleteExperienceMutation = useMutation({
+        mutationFn: deleteExperience,
+
+        onSuccess: async (_, variables) => {
+            await invalidateExperienceQueries(variables.experienceId);
+        },
+    });
+
+    // ------------------------------------------------
+    // MUTATION - GUARDAR SECÇÃO
+    // ------------------------------------------------
+
+    const saveSectionMutation = useMutation({
+        mutationFn: saveExperienceSection,
+
+        onSuccess: async (_, variables) => {
+            await invalidateExperienceQueries(variables.experienceId);
+        },
+    });
+
+    // ------------------------------------------------
+    // MUTATION - ELIMINAR SECÇÃO
+    // ------------------------------------------------
+
+    const deleteSectionMutation = useMutation({
+        mutationFn: deleteExperienceSection,
+
+        onSuccess: async (_, variables) => {
+            await invalidateExperienceQueries(variables.experienceId);
+        },
+    });
+
+    // ------------------------------------------------
+    // AUTENTICAÇÃO NAS OPERAÇÕES
+    // ------------------------------------------------
+
+    function getAuthenticatedUser() {
+        const user = auth.currentUser;
+
+        if (!user || user.uid !== firebaseUid) {
+            throw new Error(
+                "Inicia sessão para gerir as tuas experiências."
+            );
         }
+
+        return user;
     }
+
+    // ------------------------------------------------
+    // GESTÃO DE IMAGENS DO FORMULÁRIO
+    // ------------------------------------------------
 
     function resetImageForm() {
         if (imagePreview?.startsWith("blob:")) {
@@ -158,13 +356,17 @@ export default function useExperiencesCMS() {
         if (!file) return;
 
         if (!allowedImageTypes.includes(file.type)) {
-            setErrorMessage("Formato não permitido. Utiliza JPG, PNG ou WEBP.");
+            setErrorMessage(
+                "Formato não permitido. Utiliza JPG, PNG ou WEBP."
+            );
             event.target.value = "";
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            setErrorMessage("A imagem não pode exceder 5 MB.");
+            setErrorMessage(
+                "A imagem não pode exceder 5 MB."
+            );
             event.target.value = "";
             return;
         }
@@ -176,8 +378,10 @@ export default function useExperiencesCMS() {
         setImageFile(file);
         setImagePreview(URL.createObjectURL(file));
         setRemoveImage(false);
+
         setErrorMessage("");
         setSuccessMessage("");
+
         event.target.value = "";
     }
 
@@ -189,10 +393,14 @@ export default function useExperiencesCMS() {
         setImageFile(null);
         setImagePreview(null);
         setRemoveImage(true);
+
         setErrorMessage("");
         setSuccessMessage("");
     }
 
+    // ------------------------------------------------
+    // SECÇÕES - CARREGAMENTO COM CACHE
+    // ------------------------------------------------
 
     async function loadExperienceSections(experienceId) {
         if (!experienceId || !firebaseUid) return;
@@ -200,22 +408,39 @@ export default function useExperiencesCMS() {
         setLoadingSections(true);
 
         try {
-            const data = await getCMSExperienceSections(
-                experienceId,
-                firebaseUid
-            );
+            const data = await queryClient.fetchQuery({
+                queryKey: [
+                    "cms",
+                    "experience-sections",
+                    firebaseUid,
+                    experienceId,
+                ],
+                queryFn: () =>
+                    getCMSExperienceSections(
+                        experienceId,
+                        firebaseUid
+                    ),
+                staleTime: 0,
+            });
 
             setSections(
                 (data || [])
                     .map(normalizeSectionForEditor)
                     .sort(
                         (a, b) =>
-                            (a.display_order ?? 0) - (b.display_order ?? 0)
+                            (a.display_order ?? 0) -
+                            (b.display_order ?? 0)
                     )
             );
         } catch (error) {
-            console.error("Erro ao carregar secções:", error);
-            setErrorMessage("Não foi possível carregar as secções.");
+            console.error(
+                "Erro ao carregar secções:",
+                error
+            );
+
+            setErrorMessage(
+                "Não foi possível carregar as secções."
+            );
         } finally {
             setLoadingSections(false);
         }
@@ -230,6 +455,10 @@ export default function useExperiencesCMS() {
 
         setSections([]);
     }
+
+    // ------------------------------------------------
+    // SECÇÕES - ADICIONAR
+    // ------------------------------------------------
 
     function handleAddSection(type) {
         const newSection = {
@@ -249,8 +478,15 @@ export default function useExperiencesCMS() {
             imagePreview: "",
         };
 
-        setSections((previous) => [...previous, newSection]);
+        setSections((previous) => [
+            ...previous,
+            newSection,
+        ]);
     }
+
+    // ------------------------------------------------
+    // SECÇÕES - EDITAR
+    // ------------------------------------------------
 
     function handleChangeSection(sectionId, changes) {
         setSections((previous) =>
@@ -271,8 +507,14 @@ export default function useExperiencesCMS() {
         );
     }
 
+    // ------------------------------------------------
+    // SECÇÕES - ELIMINAR
+    // ------------------------------------------------
+
     async function handleDeleteSection(sectionId) {
-        const section = sections.find((item) => item.id === sectionId);
+        const section = sections.find(
+            (item) => item.id === sectionId
+        );
 
         if (!section) return;
 
@@ -280,6 +522,7 @@ export default function useExperiencesCMS() {
             URL.revokeObjectURL(section.imagePreview);
         }
 
+        // Secção ainda não guardada na base de dados
         if (section.isNew) {
             setSections((previous) =>
                 previous
@@ -298,27 +541,45 @@ export default function useExperiencesCMS() {
         setSavingSections(true);
 
         try {
-            await deleteExperienceSection({
+            getAuthenticatedUser();
+
+            await deleteSectionMutation.mutateAsync({
                 sectionId,
                 experienceId: editingId,
                 firebaseUid,
             });
 
             await loadExperienceSections(editingId);
-            setSuccessMessage("Secção eliminada com sucesso.");
+
+            setSuccessMessage(
+                "Secção eliminada com sucesso."
+            );
+            setErrorMessage("");
         } catch (error) {
-            console.error("Erro ao eliminar secção:", error);
-            setErrorMessage("Não foi possível eliminar a secção.");
+            console.error(
+                "Erro ao eliminar secção:",
+                error
+            );
+
+            setErrorMessage(
+                error.message ||
+                "Não foi possível eliminar a secção."
+            );
         } finally {
             setSavingSections(false);
         }
     }
 
+    // ------------------------------------------------
+    // SECÇÕES - REORDENAR LOCALMENTE
+    // ------------------------------------------------
+
     function handleMoveSection(sectionId, direction) {
         setSections((previous) => {
             const ordered = [...previous].sort(
                 (a, b) =>
-                    (a.display_order ?? 0) - (b.display_order ?? 0)
+                    (a.display_order ?? 0) -
+                    (b.display_order ?? 0)
             );
 
             const currentIndex = ordered.findIndex(
@@ -338,8 +599,16 @@ export default function useExperiencesCMS() {
                 return previous;
             }
 
-            const [movedSection] = ordered.splice(currentIndex, 1);
-            ordered.splice(targetIndex, 0, movedSection);
+            const [movedSection] = ordered.splice(
+                currentIndex,
+                1
+            );
+
+            ordered.splice(
+                targetIndex,
+                0,
+                movedSection
+            );
 
             return ordered.map((section, index) => ({
                 ...section,
@@ -347,6 +616,10 @@ export default function useExperiencesCMS() {
             }));
         });
     }
+
+    // ------------------------------------------------
+    // SECÇÕES - GUARDAR TODAS
+    // ------------------------------------------------
 
     async function saveAllSections(experienceId) {
         if (!experienceId) return;
@@ -356,14 +629,21 @@ export default function useExperiencesCMS() {
         try {
             const orderedSections = [...sections].sort(
                 (a, b) =>
-                    (a.display_order ?? 0) - (b.display_order ?? 0)
+                    (a.display_order ?? 0) -
+                    (b.display_order ?? 0)
             );
 
-            for (let index = 0; index < orderedSections.length; index += 1) {
+            for (
+                let index = 0;
+                index < orderedSections.length;
+                index += 1
+            ) {
                 const section = orderedSections[index];
 
-                await saveExperienceSection({
-                    sectionId: section.isNew ? null : section.id,
+                await saveSectionMutation.mutateAsync({
+                    sectionId: section.isNew
+                        ? null
+                        : section.id,
                     experienceId,
                     firebaseUid,
                     sectionData: {
@@ -382,8 +662,17 @@ export default function useExperiencesCMS() {
         }
     }
 
+    // ------------------------------------------------
+    // FORMULÁRIO - ALTERAR CAMPOS
+    // ------------------------------------------------
+
     function handleChange(event) {
-        const { name, value, type, checked } = event.target;
+        const {
+            name,
+            value,
+            type,
+            checked,
+        } = event.target;
 
         setFormData((current) => ({
             ...current,
@@ -397,8 +686,13 @@ export default function useExperiencesCMS() {
         setSuccessMessage("");
     }
 
+    // ------------------------------------------------
+    // FORMULÁRIO - NOVA EXPERIÊNCIA
+    // ------------------------------------------------
+
     function handleNewExperience() {
         setEditingId(null);
+
         setFormData({
             ...emptyForm,
             display_order: experiences.length,
@@ -411,6 +705,10 @@ export default function useExperiencesCMS() {
         setErrorMessage("");
         setSuccessMessage("");
     }
+
+    // ------------------------------------------------
+    // FORMULÁRIO - EDITAR EXPERIÊNCIA
+    // ------------------------------------------------
 
     async function handleEditExperience(experience) {
         setEditingId(experience.id);
@@ -430,7 +728,9 @@ export default function useExperiencesCMS() {
         resetImageForm();
         resetSections();
 
-        setCurrentImagePath(experience.image_path || null);
+        setCurrentImagePath(
+            experience.image_path || null
+        );
 
         setImagePreview(
             experience.image_path
@@ -448,32 +748,45 @@ export default function useExperiencesCMS() {
         await loadExperienceSections(experience.id);
     }
 
+    // ------------------------------------------------
+    // FORMULÁRIO - CANCELAR
+    // ------------------------------------------------
+
     function handleCancel() {
         setShowForm(false);
         setEditingId(null);
         setFormData(emptyForm);
+
         resetImageForm();
         resetSections();
+
         setErrorMessage("");
         setSuccessMessage("");
     }
 
+    // ------------------------------------------------
+    // FORMULÁRIO - GUARDAR EXPERIÊNCIA
+    // ------------------------------------------------
+
     async function handleSubmit(event) {
         event.preventDefault();
 
-        // Evita submissões repetidas enquanto o formulário está a guardar.
+        // Evitar submissões repetidas
         if (saving) return;
 
         setErrorMessage("");
         setSuccessMessage("");
 
-        const user = auth.currentUser;
+        let user;
 
-        if (!user || user.uid !== firebaseUid) {
-            setErrorMessage("Inicia sessão para guardar as alterações.");
+        try {
+            user = getAuthenticatedUser();
+        } catch (error) {
+            setErrorMessage(error.message);
             return;
         }
 
+        // Validar campos obrigatórios
         if (
             !formData.title.trim() ||
             !formData.organization.trim() ||
@@ -485,6 +798,7 @@ export default function useExperiencesCMS() {
             return;
         }
 
+        // Validar datas
         if (
             !formData.is_current &&
             formData.end_date &&
@@ -505,7 +819,7 @@ export default function useExperiencesCMS() {
             const previousImagePath = currentImagePath;
             let imagePath = currentImagePath;
 
-            // 1. Carregar a nova imagem, se existir.
+            // 1. Carregar nova imagem, se existir
             if (imageFile) {
                 uploadedImagePath = await uploadFile({
                     bucket: STORAGE_BUCKETS.EXPERIENCES,
@@ -523,6 +837,7 @@ export default function useExperiencesCMS() {
                 imagePath = null;
             }
 
+            // 2. Preparar dados da experiência
             const experienceData = {
                 title: formData.title.trim(),
                 organization: formData.organization.trim(),
@@ -534,45 +849,25 @@ export default function useExperiencesCMS() {
                     ? null
                     : formData.end_date || null,
                 is_current: formData.is_current,
-                display_order: Number(formData.display_order) || 0,
-                firebase_uid: user.uid,
+                display_order:
+                    Number(formData.display_order) || 0,
                 image_path: imagePath,
-                updated_at: new Date().toISOString(),
             };
 
-            // 2. Guardar os dados principais da experiência.
-            let result;
+            // 3. Guardar na base de dados através do service
+            const savedExperience =
+                await saveExperienceMutation.mutateAsync({
+                    experienceId: editingId,
+                    firebaseUid: user.uid,
+                    experienceData,
+                });
 
-            if (editingId) {
-                result = await supabase
-                    .from("experiences")
-                    .update(experienceData)
-                    .eq("id", editingId)
-                    .eq("firebase_uid", user.uid)
-                    .select()
-                    .single();
-            } else {
-                result = await supabase
-                    .from("experiences")
-                    .insert({
-                        ...experienceData,
-                        status: "RASCUNHO",
-                    })
-                    .select()
-                    .single();
-            }
-
-            if (result.error) throw result.error;
-
-            const savedExperience = result.data;
-
-            // A partir daqui, a imagem nova (se existir) já está referenciada
-            // na base de dados. Não a eliminar se uma etapa posterior falhar.
             imageSavedToDatabase = true;
 
-            // Preparar a lista de imagens antigas para eliminação apenas
-            // depois de todas as secções terem sido guardadas com sucesso.
-            let cleanupCandidates = [...pendingImageCleanup];
+            // 4. Preparar imagens antigas para limpeza
+            let cleanupCandidates = [
+                ...pendingImageCleanup,
+            ];
 
             if (
                 previousImagePath &&
@@ -595,8 +890,7 @@ export default function useExperiencesCMS() {
                 setPendingImageCleanup(cleanupCandidates);
             }
 
-            // Atualizar o estado local da imagem logo após a gravação principal.
-            // Assim, uma nova tentativa não volta a carregar a mesma imagem.
+            // 5. Atualizar estado local da imagem
             setEditingId(savedExperience.id);
             setCurrentImagePath(imagePath || null);
             setImageFile(null);
@@ -608,20 +902,23 @@ export default function useExperiencesCMS() {
 
             setImagePreview(
                 imagePath
-                    ? getPublicUrl(STORAGE_BUCKETS.EXPERIENCES, imagePath)
+                    ? getPublicUrl(
+                        STORAGE_BUCKETS.EXPERIENCES,
+                        imagePath
+                    )
                     : null
             );
 
-            // 3. Guardar as secções. Se alguma falhar, as imagens antigas
-            // continuam no Storage e a imagem atual continua válida.
+            // 6. Guardar secções
             if (sections.length > 0) {
                 await saveAllSections(savedExperience.id);
             }
 
-            // 4. Só após o sucesso das secções, eliminar imagens antigas
-            // pendentes desta experiência.
+            // 7. Eliminar imagens antigas apenas depois
+            // de todas as operações de gravação terem sucesso
             const cleanupItems = cleanupCandidates.filter(
-                (item) => item.experienceId === savedExperience.id
+                (item) =>
+                    item.experienceId === savedExperience.id
             );
 
             const failedCleanupItems = [];
@@ -637,6 +934,7 @@ export default function useExperiencesCMS() {
                         "Não foi possível eliminar uma imagem anterior:",
                         deleteError
                     );
+
                     failedCleanupItems.push(item);
                 }
             }
@@ -644,13 +942,17 @@ export default function useExperiencesCMS() {
             if (cleanupItems.length > 0) {
                 setPendingImageCleanup((previous) => [
                     ...previous.filter(
-                        (item) => item.experienceId !== savedExperience.id
+                        (item) =>
+                            item.experienceId !== savedExperience.id
                     ),
                     ...failedCleanupItems,
                 ]);
             }
 
-            await loadExperiences(user.uid);
+            // 8. Atualizar cache das experiências
+            await invalidateExperienceQueries(
+                savedExperience.id
+            );
 
             setSuccessMessage(
                 editingId
@@ -660,12 +962,14 @@ export default function useExperiencesCMS() {
 
             setFormData({ ...formData });
             setShowForm(true);
-
         } catch (error) {
-            console.error("Erro ao guardar experiência:", error);
+            console.error(
+                "Erro ao guardar experiência:",
+                error
+            );
 
-            // Só limpar a nova imagem se a gravação principal não chegou
-            // a referenciá-la na base de dados.
+            // Limpar imagem nova apenas se ainda não estiver
+            // referenciada na base de dados
             if (uploadedImagePath && !imageSavedToDatabase) {
                 try {
                     await deleteFile(
@@ -689,12 +993,15 @@ export default function useExperiencesCMS() {
         }
     }
 
+    // ------------------------------------------------
+    // PUBLICAR / RETIRAR PUBLICAÇÃO
+    // ------------------------------------------------
 
     async function handleTogglePublication(experience) {
-        const user = auth.currentUser;
-
-        if (!user || user.uid !== firebaseUid) {
-            setErrorMessage("Inicia sessão para gerir as experiências.");
+        try {
+            getAuthenticatedUser();
+        } catch (error) {
+            setErrorMessage(error.message);
             return;
         }
 
@@ -708,22 +1015,11 @@ export default function useExperiencesCMS() {
         setSuccessMessage("");
 
         try {
-            const { data, error } = await supabase
-                .from("experiences")
-                .update({
-                    status: newStatus,
-                    updated_at: new Date().toISOString(),
-                })
-                .eq("id", experience.id)
-                .eq("firebase_uid", user.uid)
-                .select("id")
-                .maybeSingle();
-
-            if (error) throw error;
-
-            if (!data) {
-                throw new Error("Não foi possível encontrar a experiência.");
-            }
+            await updateStatusMutation.mutateAsync({
+                experienceId: experience.id,
+                firebaseUid,
+                status: newStatus,
+            });
 
             setSuccessMessage(
                 newStatus === "PUBLICADO"
@@ -731,9 +1027,15 @@ export default function useExperiencesCMS() {
                     : "Publicação retirada com sucesso."
             );
 
-            await loadExperiences(user.uid);
+            await invalidateExperienceQueries(
+                experience.id
+            );
         } catch (error) {
-            console.error("Erro ao alterar publicação:", error);
+            console.error(
+                "Erro ao alterar publicação:",
+                error
+            );
+
             setErrorMessage(
                 error.message ||
                 "Não foi possível alterar o estado da experiência."
@@ -743,11 +1045,15 @@ export default function useExperiencesCMS() {
         }
     }
 
-    async function handleDeleteExperience(experience) {
-        const user = auth.currentUser;
+    // ------------------------------------------------
+    // ELIMINAR EXPERIÊNCIA
+    // ------------------------------------------------
 
-        if (!user || user.uid !== firebaseUid) {
-            setErrorMessage("Inicia sessão para gerir as experiências.");
+    async function handleDeleteExperience(experience) {
+        try {
+            getAuthenticatedUser();
+        } catch (error) {
+            setErrorMessage(error.message);
             return;
         }
 
@@ -762,32 +1068,28 @@ export default function useExperiencesCMS() {
         setSuccessMessage("");
 
         try {
-            const { data, error } = await supabase
-                .from("experiences")
-                .delete()
-                .eq("id", experience.id)
-                .eq("firebase_uid", user.uid)
-                .select("id")
-                .maybeSingle();
+            const deletedExperience =
+                await deleteExperienceMutation.mutateAsync({
+                    experienceId: experience.id,
+                    firebaseUid,
+                });
 
-            if (error) throw error;
-
-            if (!data) {
-                throw new Error(
-                    "A experiência não foi encontrada ou não pode ser eliminada."
-                );
-            }
-
+            // Eliminar imagem associada depois de eliminar
+            // com sucesso o registo da experiência
             let imageCleanupFailed = false;
 
-            if (experience.image_path) {
+            if (deletedExperience.image_path) {
                 try {
                     await deleteFile(
                         STORAGE_BUCKETS.EXPERIENCES,
-                        experience.image_path
+                        deletedExperience.image_path
                     );
                 } catch (deleteError) {
-                    console.error("Erro ao eliminar imagem:", deleteError);
+                    console.error(
+                        "Erro ao eliminar imagem:",
+                        deleteError
+                    );
+
                     imageCleanupFailed = true;
                 }
             }
@@ -798,54 +1100,73 @@ export default function useExperiencesCMS() {
                     : "Experiência eliminada com sucesso."
             );
 
-            await loadExperiences(user.uid);
+            await invalidateExperienceQueries(
+                experience.id
+            );
         } catch (error) {
-            console.error("Erro ao eliminar experiência:", error);
+            console.error(
+                "Erro ao eliminar experiência:",
+                error
+            );
+
             setErrorMessage(
-                error.message || "Não foi possível eliminar a experiência."
+                error.message ||
+                "Não foi possível eliminar a experiência."
             );
         } finally {
             setActionExperienceId(null);
         }
     }
 
+    // ------------------------------------------------
+    // VALORES DEVOLVIDOS AO COMPONENTE
+    // ------------------------------------------------
+
     return {
         experiences,
         formData,
         firebaseUid,
         editingId,
+
         loading,
         saving,
         savingSections,
         loadingSections,
+
         actionExperienceId,
+
         errorMessage,
         successMessage,
+
         showForm,
         activeStatus,
+
         imagePreview,
         sections,
         inputClass,
+
         publishedExperiences,
         draftExperiences,
         visibleExperiences,
+
         setActiveStatus,
+
         handleNewExperience,
         handleEditExperience,
         handleCancel,
+
         handleSubmit,
         handleChange,
+
         handleImageChange,
         handleRemoveImage,
+
         handleAddSection,
         handleChangeSection,
         handleDeleteSection,
         handleMoveSection,
+
         handleTogglePublication,
         handleDeleteExperience,
     };
 }
-
-
-
-

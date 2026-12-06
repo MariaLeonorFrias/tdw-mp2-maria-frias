@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useQuery } from "@tanstack/react-query";
 
 import { getPublishedHomepage } from "../services/homepageService";
 import { getFeaturedProjects } from "../services/projectsService";
@@ -6,87 +7,74 @@ import { getPublishedExperiences } from "../services/experiencesService";
 import { getPublishedProfile } from "../services/profileService";
 import { getVisibleSocialLinks } from "../services/socialLinksService";
 
-const initialState = {
-  homepage: null,
-  projects: [],
-  experiences: [],
-  profile: null,
-  socialLinks: [],
-  errors: {},
-  loading: true,
-};
-
 export function useHomepageData() {
-  const [state, setState] = useState(initialState);
+  // Homepage
+  const homepageQuery = useQuery({
+    queryKey: ["homepage", "published"],
+    queryFn: getPublishedHomepage,
+  });
 
-  useEffect(() => {
-    let active = true;
+  // Projetos em destaque
+  const projectsQuery = useQuery({
+    queryKey: ["projects", "featured", 4],
+    queryFn: () => getFeaturedProjects(4),
+  });
 
-    async function loadHomepage() {
-      const errors = {};
+  // Experiências publicadas
+  const experiencesQuery = useQuery({
+    queryKey: ["experiences", "published", 3],
+    queryFn: () => getPublishedExperiences(3),
+  });
 
-      const results = await Promise.allSettled([
-        getPublishedHomepage(),
-        getFeaturedProjects(4),
-        getPublishedExperiences(3),
-        getPublishedProfile(),
-      ]);
+  // Perfil público
+  const profileQuery = useQuery({
+    queryKey: ["profile", "published"],
+    queryFn: getPublishedProfile,
+  });
 
-      const [heroResult, projectsResult, experiencesResult, profileResult] = results;
+  // Redes sociais visíveis
+  const profileId = profileQuery.data?.id;
 
-      const homepage = heroResult.status === "fulfilled" ? heroResult.value : null;
+  const socialLinksQuery = useQuery({
+    queryKey: ["social-links", "visible", profileId],
+    queryFn: () => getVisibleSocialLinks(profileId),
+    enabled: !!profileId,
+  });
 
-      const projects = projectsResult.status === "fulfilled" ? projectsResult.value : [];
+  // Reunir os erros individuais
+  const errors = {
+    ...(homepageQuery.error && {
+      homepage: homepageQuery.error,
+    }),
+    ...(projectsQuery.error && {
+      projects: projectsQuery.error,
+    }),
+    ...(experiencesQuery.error && {
+      experiences: experiencesQuery.error,
+    }),
+    ...(profileQuery.error && {
+      profile: profileQuery.error,
+    }),
+    ...(socialLinksQuery.error && {
+      socialLinks: socialLinksQuery.error,
+    }),
+  };
 
-      const experiences = experiencesResult.status === "fulfilled" ? experiencesResult.value : [];
+  // Estado de carregamento inicial
+  const loading =
+      homepageQuery.isLoading ||
+      projectsQuery.isLoading ||
+      experiencesQuery.isLoading ||
+      profileQuery.isLoading ||
+      (!!profileId && socialLinksQuery.isLoading);
 
-      const profile = profileResult.status === "fulfilled" ? profileResult.value : null;
-
-      if (heroResult.status === "rejected") {
-        errors.homepage = heroResult.reason;
-      }
-
-      if (projectsResult.status === "rejected") {
-        errors.projects = projectsResult.reason;
-      }
-
-      if (experiencesResult.status === "rejected") {
-        errors.experiences = experiencesResult.reason;
-      }
-
-      if (profileResult.status === "rejected") {
-        errors.profile = profileResult.reason;
-      }
-
-      let socialLinks = [];
-
-      if (profile?.id) {
-        try {
-          socialLinks = await getVisibleSocialLinks(profile.id);
-        } catch (error) {
-          errors.socialLinks = error;
-        }
-      }
-
-      if (active) {
-        setState({
-          homepage,
-          projects,
-          experiences,
-          profile,
-          socialLinks,
-          errors,
-          loading: false,
-        });
-      }
-    }
-
-    loadHomepage();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return state;
+  return {
+    homepage: homepageQuery.data ?? null,
+    projects: projectsQuery.data ?? [],
+    experiences: experiencesQuery.data ?? [],
+    profile: profileQuery.data ?? null,
+    socialLinks: socialLinksQuery.data ?? [],
+    errors,
+    loading,
+  };
 }
