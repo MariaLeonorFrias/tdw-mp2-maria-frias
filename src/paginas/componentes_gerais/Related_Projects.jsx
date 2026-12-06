@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { getPublicUrl, STORAGE_BUCKETS } from "../../supabase/storageService";
 
 export default function RelatedProjects({ projects = [], currentProjectId }) {
@@ -24,7 +25,7 @@ export default function RelatedProjects({ projects = [], currentProjectId }) {
             : "";
 
           return (
-            <a key={project.id} href={`/projetos/${project.slug}`} className="group block">
+            <Link key={project.id} to={`/portfolio/${project.slug}`} className="group block">
               {imageUrl && (
                 <div className="overflow-hidden rounded-xl bg-gray-100">
                   <img
@@ -53,7 +54,7 @@ export default function RelatedProjects({ projects = [], currentProjectId }) {
                   </p>
                 )}
               </div>
-            </a>
+            </Link>
           );
         })}
       </div>

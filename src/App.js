@@ -29,6 +29,20 @@ const HomepageCMS = lazy(() => import("./paginas/cms/HomepageCMS"));
 const Dashboard = lazy(() => import("./paginas/cms/Dashboard"));
 const LivrosHub = lazy(() => import("./paginas/cms/LivrosHub"));
 const PerfilCMS = lazy(() => import("./paginas/cms/PerfilCMS"));
+const Pagina404 = lazy(() => import("./paginas/Pagina404"));
+
+// Repor o scroll no início sempre que muda de página
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
+// Capturar erros inesperados da aplicação
 class AppErrorBoundary extends React.Component {
   state = { hasError: false };
 
@@ -48,19 +62,25 @@ class AppErrorBoundary extends React.Component {
           className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center"
         >
           <h1 className="text-2xl font-semibold">Ocorreu um erro inesperado.</h1>
+
           <p className="text-gray-500">Podes tentar carregar a aplicação novamente.</p>
+
           <button className="text-[#879EB6] underline" onClick={() => window.location.reload()}>
             Tentar novamente
           </button>
         </div>
       );
     }
+
     return this.props.children;
   }
 }
 
 // Contas autorizadas a aceder ao CMS
-const CMS_ALLOWED_UIDS = ["6suqFSh2SqPUMa79kWvkxNCIQ5G2"];
+const CMS_ALLOWED_UIDS = [
+  "6suqFSh2SqPUMa79kWvkxNCIQ5G2", // Conta principal
+  "HF1LKvgVHnO4umFiwfcSwafvGir2", // Conta de demonstração
+];
 
 // Verificar autorização para entrar no CMS
 function ProtectedRoute({ user }) {
@@ -143,6 +163,9 @@ function App() {
   return (
     <AppErrorBoundary>
       <Router>
+        {/* Repor scroll ao mudar de página */}
+        <ScrollToTop />
+
         <Suspense
           fallback={
             <div className="min-h-[60vh] flex items-center justify-center" role="status">
@@ -161,6 +184,8 @@ function App() {
               <Route path="/projetos" element={<Projetos />} />
               <Route path="/sobre" element={<Sobre />} />
               <Route path="/experiencias" element={<Experiencias />} />
+
+              {/* Detalhes dos projetos */}
               <Route path="/portfolio/:slug" element={<ProjetosDetalhe />} />
               <Route path="/detalhe" element={<ProjetosDetalhe />} />
               <Route path="/detalhe/:slug" element={<ProjetosDetalhe />} />
@@ -170,7 +195,6 @@ function App() {
                 path="/login"
                 element={isAuthorized ? <Navigate to="/cms" replace /> : <Login />}
               />
-
               <Route path="/registo" element={<Registo />} />
 
               {/* Acesso não autorizado */}
@@ -190,18 +214,7 @@ function App() {
               </Route>
 
               {/* Página não encontrada */}
-              <Route
-                path="*"
-                element={
-                  <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
-                    <h1 className="text-4xl font-semibold">404</h1>
-                    <p className="mt-3 text-gray-500">A página que procuras não existe.</p>
-                    <a href="/" className="mt-6 text-[#879EB6] hover:underline">
-                      Voltar à Homepage
-                    </a>
-                  </div>
-                }
-              />
+              <Route path="*" element={<Pagina404 />} />
             </Route>
           </Routes>
         </Suspense>

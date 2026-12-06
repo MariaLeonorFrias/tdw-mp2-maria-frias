@@ -1,0 +1,479 @@
+/* =========================================
+   EXPERIÊNCIAS — IDENTIDADE VISUAL
+   ========================================= */
+
+.homepage {
+  --brown: #2b1f19;
+  --coral: #ce5b5e;
+  --peach: #ffcb8f;
+  --cream: #f8f2e9;
+  --olive: #a6a55a;
+  --blue: #879eb6;
+
+  min-height: 100vh;
+  background: #fff;
+  color: var(--brown);
+  font-family: "Manrope", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.container {
+  width: min(100% - 64px, 1240px);
+  margin: 0 auto;
+}
+
+/* =========================================
+   CABEÇALHO
+   ========================================= */
+
+.headerSection {
+  padding: clamp(88px, 12vw, 150px) 0 55px;
+  background: #fff;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin: 0;
+  color: var(--coral);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.headerContent {
+  max-width: 850px;
+}
+
+.pageTitle {
+  margin: 18px 0 0;
+  color: var(--brown);
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(42px, 7vw, 88px);
+  font-weight: 550;
+  line-height: 0.98;
+  letter-spacing: -0.08em;
+}
+
+.titlePeriod {
+  color: var(--coral);
+}
+
+.headerDescription {
+  max-width: 570px;
+  margin: 24px 0 0;
+  color: rgba(43, 31, 25, 0.66);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.headerDivider {
+  width: 100%;
+  height: 1px;
+  margin-top: 65px;
+  background: rgba(43, 31, 25, 0.16);
+}
+
+/* =========================================
+   SECÇÃO DE EXPERIÊNCIAS
+   ========================================= */
+
+.experiencesSection {
+  padding: 45px 0 clamp(90px, 12vw, 150px);
+  background: #fff;
+}
+
+.experienceGroups {
+  max-width: 1000px;
+}
+
+/* =========================================
+   GRUPOS
+   ========================================= */
+
+.experienceGroup {
+  margin-top: 85px;
+}
+
+.experienceGroup:first-child {
+  margin-top: 0;
+}
+
+.groupHeading {
+  margin-bottom: 42px;
+}
+
+.groupTitle {
+  margin: 12px 0 0;
+  color: var(--brown);
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(34px, 5vw, 58px);
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: -0.075em;
+}
+
+/* =========================================
+   TIMELINE
+   ========================================= */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.experienceCard {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 40px;
+}
+
+.experienceDate {
+  padding-top: 3px;
+}
+
+.experienceDate p {
+  margin: 0;
+  color: var(--olive);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-transform: capitalize;
+}
+
+/* =========================================
+   CONTEÚDO DA EXPERIÊNCIA
+   ========================================= */
+
+.experienceContent {
+  position: relative;
+  min-width: 0;
+  padding: 0 0 52px 32px;
+  border-left: 1px solid rgba(43, 31, 25, 0.2);
+}
+
+.experienceCard:last-child .experienceContent {
+  border-left-color: transparent;
+}
+
+/* Marcador da timeline */
+
+.timelineMarker {
+  position: absolute;
+  top: 4px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 1px var(--coral);
+}
+
+/* Título e informação */
+
+.experienceTitle {
+  margin: 0;
+  color: var(--brown);
+  font-family: "Manrope", sans-serif;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.045em;
+}
+
+.experienceOrganization {
+  margin: 7px 0 0;
+  color: var(--olive);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.experienceLocation {
+  margin: 7px 0 0;
+  color: rgba(43, 31, 25, 0.52);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.experienceDescription {
+  max-width: 650px;
+  margin: 18px 0 0;
+  color: rgba(43, 31, 25, 0.7);
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+/* =========================================
+   EXPERIÊNCIA ATUAL
+   ========================================= */
+
+.currentLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 7px 12px;
+  border-radius: 30px;
+  background: rgba(166, 165, 90, 0.13);
+  color: #777641;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.currentLabel::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--olive);
+}
+
+/* =========================================
+   ESTADOS: ERRO E SEM EXPERIÊNCIAS
+   ========================================= */
+
+.stateMessage {
+  padding: 65px 25px;
+  border: 1px solid rgba(43, 31, 25, 0.16);
+  text-align: center;
+}
+
+.stateTitle {
+  margin: 0;
+  color: var(--brown);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.stateDescription {
+  max-width: 440px;
+  margin: 12px auto 0;
+  color: rgba(43, 31, 25, 0.65);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.retryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--coral);
+  background: transparent;
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.retryButton:hover {
+  color: var(--coral);
+}
+
+.retryButton:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 5px;
+}
+
+/* =========================================
+   CARREGAMENTO
+   ========================================= */
+
+.loadingState {
+  max-width: 1000px;
+}
+
+.loadingHeading {
+  width: 40%;
+  height: 35px;
+  margin-bottom: 45px;
+  background: var(--cream);
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+.skeletonCard {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 40px;
+  margin-bottom: 45px;
+}
+
+.skeletonDate {
+  width: 75%;
+  height: 13px;
+  margin-top: 5px;
+  background: var(--cream);
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+.skeletonContent {
+  padding: 0 0 35px 32px;
+  border-left: 1px solid rgba(43, 31, 25, 0.15);
+}
+
+.skeletonTitle {
+  width: 55%;
+  height: 20px;
+  background: var(--cream);
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+.skeletonOrganization {
+  width: 35%;
+  height: 13px;
+  margin-top: 12px;
+  background: var(--cream);
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+.skeletonDescription {
+  width: 80%;
+  height: 40px;
+  margin-top: 20px;
+  background: var(--cream);
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =========================================
+   RESPONSIVIDADE
+   ========================================= */
+
+@media (max-width: 900px) {
+  .container {
+    width: min(100% - 48px, 720px);
+  }
+
+  .experienceGroups,
+  .loadingState {
+    max-width: 100%;
+  }
+
+  .experienceCard,
+  .skeletonCard {
+    grid-template-columns: 145px minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    width: calc(100% - 40px);
+  }
+
+  .headerSection {
+    padding: 65px 0 35px;
+  }
+
+  .pageTitle {
+    font-size: clamp(42px, 12vw, 62px);
+  }
+
+  .headerDescription {
+    margin-top: 20px;
+    font-size: 13px;
+  }
+
+  .headerDivider {
+    margin-top: 40px;
+  }
+
+  .experiencesSection {
+    padding: 35px 0 80px;
+  }
+
+  .experienceGroup {
+    margin-top: 65px;
+  }
+
+  .groupHeading {
+    margin-bottom: 32px;
+  }
+
+  .groupTitle {
+    font-size: 38px;
+  }
+
+  .experienceCard {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .experienceDate {
+    padding-left: 25px;
+  }
+
+  .experienceDate p {
+    font-size: 11px;
+  }
+
+  .experienceContent {
+    padding: 0 0 40px 25px;
+  }
+
+  .experienceTitle {
+    font-size: 19px;
+  }
+
+  .experienceOrganization {
+    font-size: 13px;
+  }
+
+  .experienceDescription {
+    font-size: 13px;
+  }
+
+  .skeletonCard {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .skeletonDate {
+    margin-left: 25px;
+  }
+
+  .skeletonContent {
+    padding-left: 25px;
+  }
+
+  .stateMessage {
+    padding: 45px 20px;
+  }
+}
+
+/* =========================================
+   ACESSIBILIDADE — MOVIMENTO REDUZIDO
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .retryButton,
+  .loadingHeading,
+  .skeletonDate,
+  .skeletonTitle,
+  .skeletonOrganization,
+  .skeletonDescription {
+    transition: none;
+    animation: none;
+  }
+}

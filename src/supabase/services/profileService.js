@@ -18,11 +18,24 @@ export async function getPublishedProfile() {
 
   if (!data) return null;
 
+  // Obter URLs dos ficheiros
+  const [cvUrl] = await Promise.all([
+    data.cv_url ? getSignedUrl(STORAGE_BUCKETS.PROFILE, data.cv_url) : null,
+  ]);
+
   return {
     ...data,
+
+    // Fotografia
     profile_image_url: data.profile_image
       ? getPublicUrl(STORAGE_BUCKETS.PROFILE, data.profile_image)
       : null,
+
+    // Currículo
+    cv_download_url: cvUrl || null,
+
+    // Áreas de interesse
+    interests: Array.isArray(data.interests) ? data.interests : [],
   };
 }
 
@@ -47,7 +60,7 @@ export async function getCMSProfile(firebaseUid) {
 }
 
 // --------------------------------------------------
-// URLS TEMPORÁRIOS
+// URLS TEMPORÁRIOS DOS FICHEIROS
 // --------------------------------------------------
 
 export async function getProfileFileUrls(profile) {
@@ -141,4 +154,32 @@ export async function updateProfileStatus({ firebaseUid, status }) {
   if (error) throw error;
 
   return data;
+}
+
+// --------------------------------------------------
+// CONSULTAR PERFIL PARA A PÁGINA SOBRE MIM
+// --------------------------------------------------
+
+export async function getProfile() {
+  const { data, error } = await supabase.from("profiles").select("*").limit(1).maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) return null;
+
+  const [cvUrl] = await Promise.all([
+    data.cv_url ? getSignedUrl(STORAGE_BUCKETS.PROFILE, data.cv_url) : null,
+  ]);
+
+  return {
+    ...data,
+
+    profile_image_url: data.profile_image
+      ? getPublicUrl(STORAGE_BUCKETS.PROFILE, data.profile_image)
+      : null,
+
+    cv_download_url: cvUrl || null,
+
+    interests: Array.isArray(data.interests) ? data.interests : [],
+  };
 }
