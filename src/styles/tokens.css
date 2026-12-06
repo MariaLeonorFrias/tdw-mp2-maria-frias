@@ -1,0 +1,57 @@
+:root {
+  /* Brand palette */
+  --color-black: #111111;
+  --color-white: #ffffff;
+
+  --color-peach: #ffcb8f;
+  --color-coral: #ce5b5e;
+  --color-olive: #a6a55a;
+  --color-pink: #cd6b7b;
+  --color-blue: #879eb6;
+
+  /* Neutral palette */
+  --color-gray-50: #f8f8f7;
+  --color-gray-100: #f0f0ee;
+  --color-gray-200: #e3e3e0;
+  --color-gray-300: #d0d0cc;
+  --color-gray-400: #a5a5a0;
+  --color-gray-500: #777772;
+  --color-gray-600: #5c5c57;
+  --color-gray-700: #41413d;
+  --color-gray-800: #292926;
+  --color-gray-900: #191918;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 5%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 8%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 12%);
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 76px;
+  --content-max-width: 1440px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}
