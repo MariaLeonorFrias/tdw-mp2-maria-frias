@@ -1,5 +1,9 @@
+
 import React, { useEffect, useState } from "react";
+
 import { getPublishedExperiences } from "../supabase/services/experiencesService";
+import styles from "./Experiencias.module.css";
+
 function formatDate(date) {
   if (!date) return "";
 
@@ -14,47 +18,57 @@ function formatDate(date) {
 
 function getExperiencePeriod(experience) {
   const start = formatDate(experience.start_date);
-
-  const end = experience.is_current ? "Presente" : formatDate(experience.end_date);
+  const end = experience.is_current
+      ? "Presente"
+      : formatDate(experience.end_date);
 
   if (start && end) return `${start} — ${end}`;
+
   return start || end || "Data não definida";
 }
 
 function ExperienceCard({ experience }) {
   return (
-    <article className="relative grid gap-3 md:grid-cols-[180px_1fr] md:gap-10">
-      {/* Datas */}
-      <div className="md:pt-1">
-        <p className="text-sm font-medium text-[#879EB6]">{getExperiencePeriod(experience)}</p>
-      </div>
+      <article className={styles.experienceCard}>
+        {/* DATAS */}
+        <div className={styles.experienceDate}>
+          <p>{getExperiencePeriod(experience)}</p>
+        </div>
 
-      {/* Conteúdo */}
-      <div className="relative border-l border-gray-200 pb-12 pl-7 md:pl-9">
-        {/* Marcador da timeline */}
-        <span className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-[#879EB6] ring-4 ring-white" />
+        {/* CONTEÚDO */}
+        <div className={styles.experienceContent}>
+          {/* MARCADOR DA TIMELINE */}
+          <span className={styles.timelineMarker} aria-hidden="true" />
 
-        <h3 className="text-xl font-semibold text-gray-900">{experience.title}</h3>
+          <h3 className={styles.experienceTitle}>
+            {experience.title}
+          </h3>
 
-        {experience.organization && (
-          <p className="mt-1 text-base font-medium text-gray-600">{experience.organization}</p>
-        )}
+          {experience.organization && (
+              <p className={styles.experienceOrganization}>
+                {experience.organization}
+              </p>
+          )}
 
-        {experience.location && <p className="mt-2 text-sm text-gray-400">{experience.location}</p>}
+          {experience.location && (
+              <p className={styles.experienceLocation}>
+                {experience.location}
+              </p>
+          )}
 
-        {experience.description && (
-          <p className="mt-4 whitespace-pre-line text-sm leading-7 text-gray-500">
-            {experience.description}
-          </p>
-        )}
+          {experience.description && (
+              <p className={styles.experienceDescription}>
+                {experience.description}
+              </p>
+          )}
 
-        {experience.is_current && (
-          <span className="mt-4 inline-flex rounded-full bg-[#879EB6]/10 px-3 py-1 text-xs font-medium text-[#647F9B]">
+          {experience.is_current && (
+              <span className={styles.currentLabel}>
             Atualmente
           </span>
-        )}
-      </div>
-    </article>
+          )}
+        </div>
+      </article>
   );
 }
 
@@ -62,19 +76,25 @@ function ExperienceGroup({ title, description, experiences }) {
   if (experiences.length === 0) return null;
 
   return (
-    <section className="mt-16 first:mt-0">
-      <div className="mb-10">
-        <p className="text-sm text-gray-400">{description}</p>
+      <section className={styles.experienceGroup}>
+        <div className={styles.groupHeading}>
+          <p className={styles.eyebrow}>{description}</p>
 
-        <h2 className="mt-2 text-2xl font-semibold text-gray-900">{title}</h2>
-      </div>
+          <h2 className={styles.groupTitle}>
+            {title}
+            <span className={styles.titlePeriod}>.</span>
+          </h2>
+        </div>
 
-      <div>
-        {experiences.map((experience) => (
-          <ExperienceCard key={experience.id} experience={experience} />
-        ))}
-      </div>
-    </section>
+        <div className={styles.timeline}>
+          {experiences.map((experience) => (
+              <ExperienceCard
+                  key={experience.id}
+                  experience={experience}
+              />
+          ))}
+        </div>
+      </section>
   );
 }
 
@@ -92,8 +112,8 @@ function Experiencias() {
         setLoading(true);
         setError("");
 
-        // Carregar mais do que as 3 experiências
-        // utilizadas como pré-visualização na Homepage.
+        // Carregar todas as experiências publicadas,
+        // e não apenas as utilizadas como pré-visualização na Homepage.
         const data = await getPublishedExperiences(100);
 
         if (isMounted) {
@@ -103,7 +123,9 @@ function Experiencias() {
         console.error("Erro ao carregar experiências:", err);
 
         if (isMounted) {
-          setError("Não foi possível carregar as experiências. Tenta novamente mais tarde.");
+          setError(
+              "Não foi possível carregar as experiências. Tenta novamente mais tarde."
+          );
         }
       } finally {
         if (isMounted) {
@@ -120,84 +142,114 @@ function Experiencias() {
   }, [retryCount]);
 
   const professionalExperiences = experiences.filter(
-    (experience) => experience.type === "PROFISSIONAL"
+      (experience) => experience.type === "PROFISSIONAL"
   );
 
-  const academicExperiences = experiences.filter((experience) => experience.type === "ACADEMICA");
+  const academicExperiences = experiences.filter(
+      (experience) => experience.type === "ACADEMICA"
+  );
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Cabeçalho */}
-      <section className="px-6 pb-16 pt-20 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-5 text-sm font-medium uppercase tracking-[0.2em] text-[#879EB6]">
-            Percurso
-          </p>
+      <main className={styles.homepage}>
+        {/* CABEÇALHO */}
+        <section className={styles.headerSection}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>Percurso</p>
 
-          <div className="max-w-3xl">
-            <h1 className="text-4xl font-semibold leading-tight tracking-tight text-gray-900 md:text-6xl">
-              Experiências que contribuem para o meu percurso.
-            </h1>
+            <div className={styles.headerContent}>
+              <h1 className={styles.pageTitle}>
+                Experiências que contribuem para o meu percurso
+                <span className={styles.titlePeriod}>.</span>
+              </h1>
 
-            <p className="mt-6 max-w-2xl text-base leading-7 text-gray-500 md:text-lg">
-              Um percurso em constante construção, marcado pela aprendizagem, exploração de
-              diferentes áreas e desenvolvimento de novas competências.
-            </p>
-          </div>
-
-          <div className="mt-12 border-b border-gray-200" />
-        </div>
-      </section>
-
-      {/* Conteúdo */}
-      <section className="px-6 pb-24 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-7xl">
-          {loading && <div className="py-12 text-sm text-gray-400">A carregar experiências...</div>}
-
-          {!loading && error && (
-            <div className="rounded-xl border border-red-100 bg-red-50 p-8 text-center">
-              <p className="text-sm text-red-700">{error}</p>
-
-              <button
-                type="button"
-                onClick={() => setRetryCount((count) => count + 1)}
-                className="mt-4 text-sm font-medium text-red-800 underline"
-              >
-                Tentar novamente
-              </button>
-            </div>
-          )}
-
-          {!loading && !error && experiences.length === 0 && (
-            <div className="rounded-xl border border-dashed border-gray-300 px-6 py-20 text-center">
-              <h2 className="text-xl font-medium text-gray-800">
-                Ainda não existem experiências disponíveis.
-              </h2>
-
-              <p className="mt-3 text-sm text-gray-500">
-                O meu percurso será apresentado aqui assim que as experiências forem publicadas.
+              <p className={styles.headerDescription}>
+                Um percurso em constante construção, marcado pela
+                aprendizagem, exploração de diferentes áreas e
+                desenvolvimento de novas competências.
               </p>
             </div>
-          )}
 
-          {!loading && !error && experiences.length > 0 && (
-            <div className="max-w-5xl">
-              <ExperienceGroup
-                title="Experiência profissional"
-                description="O meu percurso no contexto profissional"
-                experiences={professionalExperiences}
-              />
+            <div className={styles.headerDivider} />
+          </div>
+        </section>
 
-              <ExperienceGroup
-                title="Formação académica"
-                description="Aprendizagem e desenvolvimento"
-                experiences={academicExperiences}
-              />
-            </div>
-          )}
-        </div>
-      </section>
-    </div>
+        {/* CONTEÚDO */}
+        <section className={styles.experiencesSection}>
+          <div className={styles.container}>
+            {/* CARREGAMENTO */}
+            {loading && (
+                <div className={styles.loadingState}>
+                  <div className={styles.loadingHeading} />
+
+                  {[1, 2, 3].map((item) => (
+                      <div key={item} className={styles.skeletonCard}>
+                        <div className={styles.skeletonDate} />
+
+                        <div className={styles.skeletonContent}>
+                          <div className={styles.skeletonTitle} />
+                          <div className={styles.skeletonOrganization} />
+                          <div className={styles.skeletonDescription} />
+                        </div>
+                      </div>
+                  ))}
+                </div>
+            )}
+
+            {/* ERRO */}
+            {!loading && error && (
+                <div className={styles.stateMessage}>
+                  <h2 className={styles.stateTitle}>
+                    Não foi possível carregar o percurso.
+                  </h2>
+
+                  <p className={styles.stateDescription}>
+                    {error}
+                  </p>
+
+                  <button
+                      type="button"
+                      onClick={() => setRetryCount((count) => count + 1)}
+                      className={styles.retryButton}
+                  >
+                    Tentar novamente
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+            )}
+
+            {/* SEM EXPERIÊNCIAS */}
+            {!loading && !error && experiences.length === 0 && (
+                <div className={styles.stateMessage}>
+                  <h2 className={styles.stateTitle}>
+                    Ainda não existem experiências disponíveis.
+                  </h2>
+
+                  <p className={styles.stateDescription}>
+                    O meu percurso será apresentado aqui assim que as
+                    experiências forem publicadas.
+                  </p>
+                </div>
+            )}
+
+            {/* EXPERIÊNCIAS */}
+            {!loading && !error && experiences.length > 0 && (
+                <div className={styles.experienceGroups}>
+                  <ExperienceGroup
+                      title="Experiência profissional"
+                      description="O meu percurso no contexto profissional"
+                      experiences={professionalExperiences}
+                  />
+
+                  <ExperienceGroup
+                      title="Formação académica"
+                      description="Aprendizagem e desenvolvimento"
+                      experiences={academicExperiences}
+                  />
+                </div>
+            )}
+          </div>
+        </section>
+      </main>
   );
 }
 

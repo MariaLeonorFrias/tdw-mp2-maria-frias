@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useHomepageData } from "../supabase/hooks/useHomepage";
 import FeaturedProjectsCarousel from "./FeaturedProjectsCarousel";
@@ -15,7 +15,28 @@ function getInitials(name) {
     .join("")
     .toUpperCase();
 }
+const HERO_COLORS = [
+  "#D5B6C7",
+  "#C5D0B7",
+  "#E6C6A8",
+  "#B9CAD0",
+  "#D2C0E3",
+];
 
+function getNextHeroColor() {
+  const previousColor = sessionStorage.getItem("portfolioHeroColor");
+
+  const availableColors = HERO_COLORS.filter(
+      (color) => color !== previousColor
+  );
+
+  const nextColor =
+      availableColors[Math.floor(Math.random() * availableColors.length)];
+
+  sessionStorage.setItem("portfolioHeroColor", nextColor);
+
+  return nextColor;
+}
 function SectionHeading({ number, label, title, description, linkTo, linkLabel }) {
   return (
     <div className={styles.sectionHeading} data-reveal>
@@ -207,6 +228,7 @@ function Homepage() {
     useHomepageData();
 
   const pageRef = useRef(null);
+  const [heroColor] = useState(getNextHeroColor);
 
   useEffect(() => {
     const page = pageRef.current;
@@ -248,7 +270,11 @@ function Homepage() {
     <main ref={pageRef} className={styles.homepage}>
       {/* HERO */}
 
-      <section id="inicio" className={styles.hero}>
+      <section
+          id="inicio"
+          className={styles.hero}
+          style={{ "--hero-cover-color": heroColor }}
+      >
         <div className={styles.heroInner}>
           <div className={styles.heroCopy} data-reveal>
             <h1 className={styles.heroTitle}>{homepage?.hero_title || "O meu portefólio."}</h1>

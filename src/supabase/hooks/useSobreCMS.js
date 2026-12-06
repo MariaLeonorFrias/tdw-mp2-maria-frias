@@ -1,5 +1,10 @@
+
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { onAuthStateChanged } from "firebase/auth";
 
 import { auth } from "../../firebase/Firebaseconfig";
@@ -11,7 +16,15 @@ import {
   updateProfileStatus,
 } from "../services/profileService";
 
-import { uploadFile, deleteFile, STORAGE_BUCKETS } from "../storageService";
+import {
+  uploadFile,
+  deleteFile,
+  STORAGE_BUCKETS,
+} from "../storageService";
+
+// --------------------------------------------------
+// FORMULÁRIO INICIAL
+// --------------------------------------------------
 
 const emptyForm = {
   full_name: "",
@@ -21,11 +34,60 @@ const emptyForm = {
   email: "",
   profile_image: "",
   cv_url: "",
+
+  approach_title: "",
+  approach_paragraph_1: "",
+  approach_paragraph_2: "",
+
+  interests_title: "",
+  interests_description: "",
+  interests: [],
+
+  perspective_quote: "",
+  perspective_author: "",
+
+  contact_title: "",
+  contact_description: "",
 };
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_SIZE = 5;
 const MAX_CV_SIZE = 10;
+
+// --------------------------------------------------
+// NORMALIZAR DADOS DO PERFIL
+// --------------------------------------------------
+
+function normalizeProfile(profile) {
+  return {
+    ...emptyForm,
+    ...profile,
+
+    full_name: profile.full_name || "",
+    professional_title: profile.professional_title || "",
+    biography: profile.biography || "",
+    location: profile.location || "",
+    email: profile.email || "",
+    profile_image: profile.profile_image || "",
+    cv_url: profile.cv_url || "",
+
+    approach_title: profile.approach_title || "",
+    approach_paragraph_1: profile.approach_paragraph_1 || "",
+    approach_paragraph_2: profile.approach_paragraph_2 || "",
+
+    interests_title: profile.interests_title || "",
+    interests_description: profile.interests_description || "",
+    interests: Array.isArray(profile.interests)
+        ? profile.interests
+        : [],
+
+    perspective_quote: profile.perspective_quote || "",
+    perspective_author: profile.perspective_author || "",
+
+    contact_title: profile.contact_title || "",
+    contact_description: profile.contact_description || "",
+  };
+}
 
 // --------------------------------------------------
 // HOOK
@@ -34,16 +96,16 @@ const MAX_CV_SIZE = 10;
 export default function useSobreCMS() {
   const queryClient = useQueryClient();
 
-  // Autenticação
+  // AUTENTICAÇÃO
   const [firebaseUid, setFirebaseUid] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
 
-  // Formulário
+  // FORMULÁRIO
   const [formData, setFormData] = useState(emptyForm);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedCV, setSelectedCV] = useState(null);
 
-  // Mensagens
+  // MENSAGENS
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -82,7 +144,7 @@ export default function useSobreCMS() {
   const profile = profileQuery.data ?? null;
 
   // --------------------------------------------------
-  // SINCRONIZAR FORMULÁRIO
+  // SINCRONIZAR FORMULÁRIO COM O PERFIL
   // --------------------------------------------------
 
   useEffect(() => {
@@ -93,35 +155,35 @@ export default function useSobreCMS() {
       return;
     }
 
-    setFormData({
-      full_name: profile.full_name || "",
-      professional_title: profile.professional_title || "",
-      biography: profile.biography || "",
-      location: profile.location || "",
-      email: profile.email || "",
-      profile_image: profile.profile_image || "",
-      cv_url: profile.cv_url || "",
-    });
-
+    setFormData(normalizeProfile(profile));
     setSelectedImage(null);
     setSelectedCV(null);
   }, [profile]);
 
   // --------------------------------------------------
-  // URLS TEMPORÁRIOS DOS FICHEIROS
+  // URLS DOS FICHEIROS
   // --------------------------------------------------
 
   const fileUrlsQuery = useQuery({
-    queryKey: ["cms", "profile-files", firebaseUid, profile?.profile_image, profile?.cv_url],
+    queryKey: [
+      "cms",
+      "profile-files",
+      firebaseUid,
+      profile?.profile_image,
+      profile?.cv_url,
+    ],
     queryFn: () => getProfileFileUrls(profile),
-    enabled: !!firebaseUid && !!profile && (!!profile.profile_image || !!profile.cv_url),
+    enabled:
+        !!firebaseUid &&
+        !!profile &&
+        (!!profile.profile_image || !!profile.cv_url),
   });
 
   const storedImageUrl = fileUrlsQuery.data?.imageUrl || "";
   const cvPreviewUrl = fileUrlsQuery.data?.cvUrl || "";
 
   // --------------------------------------------------
-  // PRÉ-VISUALIZAÇÃO DA IMAGEM SELECIONADA
+  // PRÉ-VISUALIZAÇÃO DA IMAGEM
   // --------------------------------------------------
 
   const imagePreviewUrl = useMemo(() => {
@@ -155,6 +217,111 @@ export default function useSobreCMS() {
       }),
     ]);
   };
+
+  // --------------------------------------------------
+  // ALTERAR CAMPOS DO FORMULÁRIO
+  // --------------------------------------------------
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setFormData((current) => ({
+      ...current,
+      [name]: value,
+    }));
+
+    setErrorMessage("");
+    setSuccessMessage("");
+  }
+
+  // --------------------------------------------------
+  // GERIR ÁREAS DE INTERESSE
+  // --------------------------------------------------
+
+  function addInterest() {
+    const newInterest = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      title: "",
+      description: "",
+    };
+
+    setFormData((current) => ({
+      ...current,
+      interests: [...(current.interests || []), newInterest],
+    }));
+  }
+
+  function updateInterest(id, field, value) {
+    setFormData((current) => ({
+      ...current,
+      interests: current.interests.map((interest) =>
+          interest.id === id
+              ? { ...interest, [field]: value }
+              : interest
+      ),
+    }));
+  }
+
+  function removeInterest(id) {
+    setFormData((current) => ({
+      ...current,
+      interests: current.interests.filter(
+          (interest) => interest.id !== id
+      ),
+    }));
+  }
+
+  // --------------------------------------------------
+  // SELECIONAR FOTOGRAFIA
+  // --------------------------------------------------
+
+  function handleImageChange(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setErrorMessage("Seleciona uma imagem JPG, PNG ou WebP.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE * 1024 * 1024) {
+      setErrorMessage("A imagem não pode exceder 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setErrorMessage("");
+    setSuccessMessage("");
+  }
+
+  // --------------------------------------------------
+  // SELECIONAR CURRÍCULO
+  // --------------------------------------------------
+
+  function handleCVChange(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (file.type !== "application/pdf") {
+      setErrorMessage("O currículo deve estar em formato PDF.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_CV_SIZE * 1024 * 1024) {
+      setErrorMessage("O CV não pode exceder 10 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedCV(file);
+    setErrorMessage("");
+    setSuccessMessage("");
+  }
 
   // --------------------------------------------------
   // GUARDAR PERFIL E FICHEIROS
@@ -211,17 +378,31 @@ export default function useSobreCMS() {
           },
         });
 
-        // Eliminar ficheiros antigos apenas depois
-        // de a gravação na base de dados ter sucesso
-        if (profile?.profile_image && profile.profile_image !== newProfileImage) {
-          await deleteFile(STORAGE_BUCKETS.PROFILE, profile.profile_image).catch((error) => {
-            console.warn("Não foi possível eliminar a imagem anterior:", error);
+        // Eliminar ficheiros antigos depois de guardar
+        if (
+            profile?.profile_image &&
+            profile.profile_image !== newProfileImage
+        ) {
+          await deleteFile(
+              STORAGE_BUCKETS.PROFILE,
+              profile.profile_image
+          ).catch((error) => {
+            console.warn(
+                "Não foi possível eliminar a imagem anterior:",
+                error
+            );
           });
         }
 
         if (profile?.cv_url && profile.cv_url !== newCV) {
-          await deleteFile(STORAGE_BUCKETS.PROFILE, profile.cv_url).catch((error) => {
-            console.warn("Não foi possível eliminar o CV anterior:", error);
+          await deleteFile(
+              STORAGE_BUCKETS.PROFILE,
+              profile.cv_url
+          ).catch((error) => {
+            console.warn(
+                "Não foi possível eliminar o CV anterior:",
+                error
+            );
           });
         }
 
@@ -229,11 +410,16 @@ export default function useSobreCMS() {
       } catch (error) {
         // Limpar uploads novos se a gravação falhar
         await Promise.all(
-          uploadedFiles.map((path) =>
-            deleteFile(STORAGE_BUCKETS.PROFILE, path).catch((cleanupError) => {
-              console.warn("Erro na limpeza do ficheiro:", cleanupError);
-            })
-          )
+            uploadedFiles.map((path) =>
+                deleteFile(STORAGE_BUCKETS.PROFILE, path).catch(
+                    (cleanupError) => {
+                      console.warn(
+                          "Erro na limpeza do ficheiro:",
+                          cleanupError
+                      );
+                    }
+                )
+            )
         );
 
         throw error;
@@ -244,24 +430,20 @@ export default function useSobreCMS() {
       setSelectedImage(null);
       setSelectedCV(null);
 
-      setFormData({
-        full_name: savedProfile.full_name || "",
-        professional_title: savedProfile.professional_title || "",
-        biography: savedProfile.biography || "",
-        location: savedProfile.location || "",
-        email: savedProfile.email || "",
-        profile_image: savedProfile.profile_image || "",
-        cv_url: savedProfile.cv_url || "",
-      });
+      setFormData(normalizeProfile(savedProfile));
 
       setErrorMessage("");
-      setSuccessMessage("Perfil e ficheiros guardados com sucesso.");
+      setSuccessMessage(
+          "Perfil e ficheiros guardados com sucesso."
+      );
 
       await invalidateProfileQueries();
     },
 
     onError: (error) => {
-      setErrorMessage(error.message || "Não foi possível guardar as alterações.");
+      setErrorMessage(
+          error.message || "Não foi possível guardar as alterações."
+      );
       setSuccessMessage("");
     },
   });
@@ -290,86 +472,24 @@ export default function useSobreCMS() {
 
     onSuccess: async (_, status) => {
       setErrorMessage("");
+
       setSuccessMessage(
-        status === "PUBLICADO" ? "Perfil publicado com sucesso." : "Perfil retirado de publicação."
+          status === "PUBLICADO"
+              ? "Perfil publicado com sucesso."
+              : "Perfil retirado de publicação."
       );
 
       await invalidateProfileQueries();
     },
 
     onError: (error) => {
-      setErrorMessage(error.message || "Não foi possível alterar o estado de publicação.");
+      setErrorMessage(
+          error.message ||
+          "Não foi possível alterar o estado de publicação."
+      );
       setSuccessMessage("");
     },
   });
-
-  // --------------------------------------------------
-  // ALTERAÇÕES DOS CAMPOS
-  // --------------------------------------------------
-
-  function handleChange(event) {
-    const { name, value } = event.target;
-
-    setFormData((current) => ({
-      ...current,
-      [name]: value,
-    }));
-
-    setErrorMessage("");
-    setSuccessMessage("");
-  }
-
-  // --------------------------------------------------
-  // SELECIONAR FOTOGRAFIA
-  // --------------------------------------------------
-
-  function handleImageChange(event) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (!IMAGE_TYPES.includes(file.type)) {
-      setErrorMessage("Seleciona uma imagem JPG, PNG ou WebP.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > MAX_IMAGE_SIZE * 1024 * 1024) {
-      setErrorMessage("A imagem não pode exceder 5 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    setSelectedImage(file);
-    setErrorMessage("");
-    setSuccessMessage("");
-  }
-
-  // --------------------------------------------------
-  // SELECIONAR CV
-  // --------------------------------------------------
-
-  function handleCVChange(event) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (file.type !== "application/pdf") {
-      setErrorMessage("O currículo deve estar em formato PDF.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > MAX_CV_SIZE * 1024 * 1024) {
-      setErrorMessage("O CV não pode exceder 10 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    setSelectedCV(file);
-    setErrorMessage("");
-    setSuccessMessage("");
-  }
 
   // --------------------------------------------------
   // SUBMETER FORMULÁRIO
@@ -389,7 +509,10 @@ export default function useSobreCMS() {
   // --------------------------------------------------
 
   async function handleTogglePublication() {
-    const nextStatus = profile?.status === "PUBLICADO" ? "RASCUNHO" : "PUBLICADO";
+    const nextStatus =
+        profile?.status === "PUBLICADO"
+            ? "RASCUNHO"
+            : "PUBLICADO";
 
     await publicationMutation.mutateAsync(nextStatus);
   }
@@ -398,9 +521,11 @@ export default function useSobreCMS() {
   // ESTADOS
   // --------------------------------------------------
 
-  const loading = authLoading || (!!firebaseUid && profileQuery.isLoading);
+  const loading =
+      authLoading || (!!firebaseUid && profileQuery.isLoading);
 
-  const saving = saveMutation.isPending || publicationMutation.isPending;
+  const saving =
+      saveMutation.isPending || publicationMutation.isPending;
 
   const published = profile?.status === "PUBLICADO";
 
@@ -419,8 +544,13 @@ export default function useSobreCMS() {
     setFormData,
     handleChange,
 
+    addInterest,
+    updateInterest,
+    removeInterest,
+
     selectedImage,
     selectedCV,
+
     imagePreviewUrl,
     storedImageUrl,
     cvPreviewUrl,
@@ -433,14 +563,14 @@ export default function useSobreCMS() {
     loadingFiles: fileUrlsQuery.isLoading,
 
     errorMessage:
-      errorMessage ||
-      (profileQuery.isError
-        ? "Não foi possível carregar os dados do perfil."
-        : fileUrlsQuery.isError
-          ? "Não foi possível carregar os ficheiros do perfil."
-          : !authLoading && !firebaseUid
-            ? "Inicia sessão para consultar e gerir o teu perfil."
-            : ""),
+        errorMessage ||
+        (profileQuery.isError
+            ? "Não foi possível carregar os dados do perfil."
+            : fileUrlsQuery.isError
+                ? "Não foi possível carregar os ficheiros do perfil."
+                : !authLoading && !firebaseUid
+                    ? "Inicia sessão para consultar e gerir o teu perfil."
+                    : ""),
 
     successMessage,
 

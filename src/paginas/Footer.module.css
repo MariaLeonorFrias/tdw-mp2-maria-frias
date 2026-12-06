@@ -1,0 +1,248 @@
+
+.footer {
+    --ink: #2b1f19;
+    --coral: #ce5b5e;
+    --paper: #fff;
+
+    position: relative;
+    overflow: hidden;
+    font-family: "Manrope", sans-serif;
+}
+
+.footerHome {
+    background: var(--coral);
+    color: var(--ink);
+}
+
+.footerDefault {
+    background: #000;
+    color: #fff;
+}
+
+.footerInner {
+    width: min(100% - 64px, 1240px);
+    margin-inline: auto;
+}
+
+.brandRow {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 32px;
+}
+
+.footerBrand {
+    color: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 180ms ease;
+}
+
+.footerMain {
+    display: flex;
+    min-height: 300px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 0;
+}
+
+.footerTitle {
+    max-width: 900px;
+    margin: 0;
+    font-size: clamp(34px, 6vw, 74px);
+    font-weight: 550;
+    letter-spacing: -0.075em;
+    line-height: 1;
+}
+
+.footerTitle span {
+    color: var(--paper);
+}
+
+.footerMeta {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 22px;
+    font-size: 10px;
+}
+
+.footerHome .footerMeta {
+    color: rgb(43 31 25 / 62%);
+}
+
+.footerDefault .footerMeta {
+    color: #d1d5db;
+}
+
+.metaSeparator {
+    opacity: 0.55;
+}
+
+.footerInfo {
+    padding-top: 20px;
+}
+
+.footerColumns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: end;
+    gap: 36px;
+    padding: 24px 0;
+    border-top: 1px solid rgb(43 31 25 / 25%);
+}
+
+.footerDefault .footerColumns {
+    border-color: rgb(255 255 255 / 20%);
+}
+
+.footerLabel {
+    display: block;
+    margin-bottom: 11px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.footerHome .footerLabel {
+    color: rgb(43 31 25 / 57%);
+}
+
+.footerDefault .footerLabel {
+    color: #6b7280;
+}
+
+.footerEmail,
+.footerLinks a,
+.footerCredits p {
+    font-size: 12px;
+}
+
+.footerEmail {
+    overflow-wrap: anywhere;
+}
+
+.footerLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+.footerLinks a,
+.footerEmail,
+.footerBrand,
+.footerBottom a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 180ms ease;
+}
+
+.footerHome .footerLinks a:hover,
+.footerHome .footerEmail:hover,
+.footerHome .footerBrand:hover {
+    color: var(--paper);
+}
+
+.footerDefault .footerLinks a,
+.footerDefault .footerEmail {
+    color: #d1d5db;
+}
+
+.footerDefault .footerLinks a:hover,
+.footerDefault .footerEmail:hover,
+.footerDefault .footerBrand:hover {
+    color: #879eb6;
+}
+
+.footerCredits p {
+    margin: 0;
+    line-height: 1.7;
+}
+
+.footerBottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 15px 0 20px;
+    border-top: 1px solid rgb(43 31 25 / 25%);
+    font-size: 9px;
+}
+
+.footerBottom p {
+    margin: 0;
+}
+
+.footerHome .footerBottom {
+    border-color: rgb(43 31 25 / 25%);
+    color: rgb(43 31 25 / 60%);
+}
+
+.footerDefault .footerBottom {
+    border-color: rgb(255 255 255 / 10%);
+    color: #6b7280;
+}
+
+.footerBottom a {
+    width: fit-content;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.footerHome .footerBottom a:hover {
+    color: var(--paper);
+}
+
+.footerDefault .footerBottom a:hover {
+    color: #fff;
+}
+
+.footer :focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+    .footerInner {
+        width: min(100% - 40px, 560px);
+    }
+
+    .footerMain {
+        min-height: 260px;
+        padding: 56px 0;
+    }
+
+    .footerColumns {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .footerInfo {
+        padding-top: 5px;
+    }
+
+    .footerBottom {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 420px) {
+    .footerInner {
+        width: calc(100% - 32px);
+    }
+
+    .footerTitle {
+        font-size: clamp(32px, 9vw, 44px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer *,
+    .footer *::before,
+    .footer *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

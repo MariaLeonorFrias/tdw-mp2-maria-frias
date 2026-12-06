@@ -7,12 +7,12 @@ import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC5gN2z7MoQXiNOv9Ykg-LMx7JbiwJAjLg",
-  authDomain: "portefoliohub.firebaseapp.com",
-  projectId: "portefoliohub",
-  storageBucket: "portefoliohub.firebasestorage.app",
+  authDomain: "projetotacs.firebaseapp.com",
+  projectId: "projetotacs",
+  storageBucket: "projetotacs.firebasestorage.app",
   messagingSenderId: "829928496308",
   appId: "1:829928496308:web:2bc659db2928ce52d10be1",
-  measurementId: "G-4GL362N4KY",
+  measurementId: "G-4GL362N4KY"
 };
 
 const app = initializeApp(firebaseConfig);

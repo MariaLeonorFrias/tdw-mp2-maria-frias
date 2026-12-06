@@ -1,0 +1,472 @@
+
+/* =========================================
+   PROJETOS — IDENTIDADE VISUAL
+   ========================================= */
+
+.homepage {
+    --brown: #2b1f19;
+    --coral: #ce5b5e;
+    --peach: #ffcb8f;
+    --cream: #f8f2e9;
+    --olive: #a6a55a;
+    --blue: #879eb6;
+
+    min-height: 100vh;
+    background: #fff;
+    color: var(--brown);
+    font-family: "Manrope", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+}
+
+.container {
+    width: min(100% - 64px, 1240px);
+    margin: 0 auto;
+}
+
+/* =========================================
+   CABEÇALHO
+   ========================================= */
+
+.headerSection {
+    padding: clamp(88px, 12vw, 150px) 0 55px;
+    background: #fff;
+}
+
+.eyebrow {
+    display: inline-block;
+    margin: 0;
+    color: var(--coral);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.headerContent {
+    max-width: 850px;
+}
+
+.pageTitle {
+    margin: 18px 0 0;
+    color: var(--brown);
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 550;
+    line-height: 0.98;
+    letter-spacing: -0.08em;
+}
+
+.titlePeriod {
+    color: var(--coral);
+}
+
+.headerDescription {
+    max-width: 570px;
+    margin: 24px 0 0;
+    color: rgba(43, 31, 25, 0.66);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.headerDivider {
+    width: 100%;
+    height: 1px;
+    margin-top: 65px;
+    background: rgba(43, 31, 25, 0.16);
+}
+
+/* =========================================
+   SECÇÃO DE PROJETOS
+   ========================================= */
+
+.projectsSection {
+    padding: 45px 0 clamp(90px, 12vw, 150px);
+    background: #fff;
+}
+
+.sectionHeading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 30px;
+    margin-bottom: 42px;
+}
+
+.sectionTitle {
+    margin: 12px 0 0;
+    color: var(--brown);
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(34px, 5vw, 58px);
+    font-weight: 550;
+    line-height: 1;
+    letter-spacing: -0.075em;
+}
+
+.projectCount {
+    margin: 0 0 5px;
+    color: rgba(43, 31, 25, 0.55);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* =========================================
+   GRELHA DE PROJETOS
+   ========================================= */
+
+.projectsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 28px;
+    row-gap: 55px;
+}
+
+.projectCard {
+    display: block;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+}
+
+.projectImageWrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--cream);
+}
+
+.projectImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.projectCard:hover .projectImage {
+    transform: scale(1.045);
+}
+
+.projectCard:focus-visible .projectImageWrapper {
+    outline: 2px solid var(--coral);
+    outline-offset: 4px;
+}
+
+/* =========================================
+   IMAGEM SEM CAPA
+   ========================================= */
+
+.imageFallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: var(--cream);
+    color: rgba(43, 31, 25, 0.55);
+    font-size: 12px;
+}
+
+/* =========================================
+   ETIQUETA DE DESTAQUE
+   ========================================= */
+
+.featuredLabel {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 1;
+    padding: 8px 13px;
+    border-radius: 30px;
+    background: var(--peach);
+    color: var(--brown);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* =========================================
+   INDICADOR DE NAVEGAÇÃO
+   ========================================= */
+
+.projectArrow {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--brown);
+    font-size: 17px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+            opacity 0.3s ease,
+            transform 0.3s ease,
+            background 0.3s ease,
+            color 0.3s ease;
+}
+
+.projectCard:hover .projectArrow,
+.projectCard:focus-visible .projectArrow {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.projectCard:hover .projectArrow {
+    background: var(--brown);
+    color: #fff;
+}
+
+/* =========================================
+   INFORMAÇÃO DO PROJETO
+   ========================================= */
+
+.projectInfo {
+    padding-top: 17px;
+}
+
+.projectMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    color: rgba(43, 31, 25, 0.55);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.projectCategory {
+    color: var(--olive);
+    font-weight: 700;
+}
+
+.metaSeparator {
+    color: rgba(43, 31, 25, 0.35);
+}
+
+.projectYear {
+    font-weight: 500;
+}
+
+.projectTitle {
+    margin: 7px 0 0;
+    color: var(--brown);
+    font-family: "Manrope", sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.045em;
+    transition: color 0.25s ease;
+}
+
+.projectCard:hover .projectTitle {
+    color: var(--coral);
+}
+
+/* =========================================
+   ESTADOS: ERRO E SEM PROJETOS
+   ========================================= */
+
+.stateMessage {
+    padding: 65px 25px;
+    border: 1px solid rgba(43, 31, 25, 0.16);
+    text-align: center;
+}
+
+.stateTitle {
+    margin: 0;
+    color: var(--brown);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+}
+
+.stateDescription {
+    max-width: 420px;
+    margin: 12px auto 0;
+    color: rgba(43, 31, 25, 0.65);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.retryButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--coral);
+    background: transparent;
+    color: var(--brown);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.retryButton:hover {
+    color: var(--coral);
+}
+
+.retryButton:focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 5px;
+}
+
+/* =========================================
+   SKELETON / CARREGAMENTO
+   ========================================= */
+
+.skeletonCard {
+    min-width: 0;
+}
+
+.skeletonImage {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--cream);
+    animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+.skeletonCategory {
+    width: 32%;
+    height: 10px;
+    margin-top: 19px;
+    background: var(--cream);
+    animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+.skeletonTitle {
+    width: 70%;
+    height: 18px;
+    margin-top: 11px;
+    background: var(--cream);
+    animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes skeletonPulse {
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* =========================================
+   RESPONSIVIDADE
+   ========================================= */
+
+@media (max-width: 900px) {
+    .container {
+        width: min(100% - 48px, 720px);
+    }
+
+    .projectsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 22px;
+        row-gap: 42px;
+    }
+
+    .headerDivider {
+        margin-top: 50px;
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        width: calc(100% - 40px);
+    }
+
+    .headerSection {
+        padding: 65px 0 35px;
+    }
+
+    .pageTitle {
+        font-size: clamp(42px, 12vw, 62px);
+    }
+
+    .headerDescription {
+        margin-top: 20px;
+        font-size: 13px;
+    }
+
+    .headerDivider {
+        margin-top: 40px;
+    }
+
+    .projectsSection {
+        padding: 35px 0 80px;
+    }
+
+    .sectionHeading {
+        align-items: flex-end;
+        margin-bottom: 30px;
+    }
+
+    .sectionTitle {
+        font-size: 38px;
+    }
+
+    .projectCount {
+        font-size: 11px;
+    }
+
+    .projectsGrid {
+        grid-template-columns: 1fr;
+        row-gap: 38px;
+    }
+
+    .projectImageWrapper {
+        aspect-ratio: 4 / 3;
+    }
+
+    .projectInfo {
+        padding-top: 14px;
+    }
+
+    .projectTitle {
+        font-size: 18px;
+    }
+
+    .projectArrow {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .stateMessage {
+        padding: 45px 20px;
+    }
+}
+
+/* =========================================
+   ACESSIBILIDADE — MOVIMENTO REDUZIDO
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .projectImage,
+    .projectArrow,
+    .projectTitle,
+    .retryButton {
+        transition: none;
+    }
+
+    .skeletonImage,
+    .skeletonCategory,
+    .skeletonTitle {
+        animation: none;
+    }
+}

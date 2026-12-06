@@ -1,0 +1,255 @@
+
+.navbar {
+    --ink: #2b1f19;
+    --coral: #ce5b5e;
+
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid rgb(43 31 25 / 10%);
+    backdrop-filter: blur(12px);
+    font-family: "Manrope", sans-serif;
+}
+
+.navbarHome {
+    background: rgb(255 255 255 / 94%);
+}
+
+.navbarDefault {
+    background: #fff;
+}
+
+.navbarInner {
+    width: min(100% - 64px, 1240px);
+    min-height: 76px;
+    margin-inline: auto;
+}
+
+.navbarRow {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.06em;
+    text-decoration: none;
+}
+
+.brand img {
+    width: auto;
+    max-width: 150px;
+    height: 40px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.navTools {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+}
+
+.desktopNav {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3vw, 38px);
+}
+
+.navLink {
+    position: relative;
+    color: rgb(43 31 25 / 75%);
+    font-size: 11px;
+    font-weight: 550;
+    text-decoration: none;
+    transition: color 180ms ease;
+}
+
+.navLink::after {
+    position: absolute;
+    right: 0;
+    bottom: -7px;
+    left: 0;
+    height: 1px;
+    background: var(--coral);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms ease;
+}
+
+.navLink:hover,
+.navLinkActive {
+    color: var(--coral);
+}
+
+.navLink:hover::after,
+.navLinkActive::after {
+    transform: scaleX(1);
+}
+
+.profileWrapper {
+    position: relative;
+}
+
+.profileButton {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgb(43 31 25 / 20%);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 180ms ease, background 180ms ease;
+}
+
+.profileButton:hover {
+    border-color: var(--coral);
+    background: #fff8f1;
+}
+
+.profileIcon {
+    width: 20px;
+    height: 20px;
+}
+
+.profileDropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    width: 208px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fff;
+    padding: 5px 0;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+}
+
+.profileDropdown a,
+.profileDropdown button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 10px 16px;
+    color: #374151;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.profileDropdown a:hover,
+.profileDropdown button:hover {
+    background: #f9fafb;
+}
+
+.mobileMenuButton {
+    display: none;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.mobileNav {
+    display: none;
+}
+
+.navbar :focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+    .desktopNav {
+        gap: 20px;
+    }
+
+    .navTools {
+        gap: 18px;
+    }
+}
+
+@media (max-width: 700px) {
+    .navbarInner {
+        width: min(100% - 40px, 560px);
+    }
+
+    .navbarRow {
+        min-height: 66px;
+    }
+
+    .brand {
+        font-size: 15px;
+    }
+
+    .desktopNav {
+        display: none;
+    }
+
+    .navTools {
+        gap: 13px;
+    }
+
+    .mobileMenuButton {
+        display: inline-flex;
+    }
+
+    .mobileNav {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        gap: 17px;
+        padding: 0 0 21px;
+    }
+
+    .mobileNav .navLink {
+        width: fit-content;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 420px) {
+    .navbarInner {
+        width: calc(100% - 32px);
+    }
+
+    .brand {
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .brand img {
+        height: 36px;
+        max-width: 120px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar *,
+    .navbar *::before,
+    .navbar *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

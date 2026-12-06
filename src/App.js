@@ -1,3 +1,4 @@
+
 import React, { Suspense, lazy, useEffect, useState } from "react";
 
 import {
@@ -19,16 +20,34 @@ const Homepage = lazy(() => import("./paginas/Homepage.jsx"));
 const Sobre = lazy(() => import("./paginas/Sobre.jsx"));
 const Projetos = lazy(() => import("./paginas/Projetos.jsx"));
 const Experiencias = lazy(() => import("./paginas/Experiencias.jsx"));
-const ProjetosDetalhe = lazy(() => import("./paginas/paginas_secundarias/ProjetosDetalhe"));
+const ProjetosDetalhe = lazy(() =>
+    import("./paginas/paginas_secundarias/ProjetosDetalhe")
+);
 const Login = lazy(() => import("./paginas/Login"));
 const Registo = lazy(() => import("./paginas/Registo"));
 const SobreCMS = lazy(() => import("./paginas/cms/SobreCMS"));
-const ExperienciasCMS = lazy(() => import("./paginas/cms/ExperienciasCMS"));
+const ExperienciasCMS = lazy(() =>
+    import("./paginas/cms/ExperienciasCMS")
+);
 const ProjetosCMS = lazy(() => import("./paginas/cms/ProjetosCMS"));
 const HomepageCMS = lazy(() => import("./paginas/cms/HomepageCMS"));
 const Dashboard = lazy(() => import("./paginas/cms/Dashboard"));
 const LivrosHub = lazy(() => import("./paginas/cms/LivrosHub"));
 const PerfilCMS = lazy(() => import("./paginas/cms/PerfilCMS"));
+const Pagina404 = lazy(() => import("./paginas/Pagina404"));
+
+// Repor o scroll no início sempre que muda de página
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
+// Capturar erros inesperados da aplicação
 class AppErrorBoundary extends React.Component {
   state = { hasError: false };
 
@@ -43,24 +62,37 @@ class AppErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div
-          role="alert"
-          className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center"
-        >
-          <h1 className="text-2xl font-semibold">Ocorreu um erro inesperado.</h1>
-          <p className="text-gray-500">Podes tentar carregar a aplicação novamente.</p>
-          <button className="text-[#879EB6] underline" onClick={() => window.location.reload()}>
-            Tentar novamente
-          </button>
-        </div>
+          <div
+              role="alert"
+              className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center"
+          >
+            <h1 className="text-2xl font-semibold">
+              Ocorreu um erro inesperado.
+            </h1>
+
+            <p className="text-gray-500">
+              Podes tentar carregar a aplicação novamente.
+            </p>
+
+            <button
+                className="text-[#879EB6] underline"
+                onClick={() => window.location.reload()}
+            >
+              Tentar novamente
+            </button>
+          </div>
       );
     }
+
     return this.props.children;
   }
 }
 
 // Contas autorizadas a aceder ao CMS
-const CMS_ALLOWED_UIDS = ["6suqFSh2SqPUMa79kWvkxNCIQ5G2"];
+const CMS_ALLOWED_UIDS = [
+  "6suqFSh2SqPUMa79kWvkxNCIQ5G2", // Conta principal
+  "HF1LKvgVHnO4umFiwfcSwafvGir2", // Conta de demonstração
+];
 
 // Verificar autorização para entrar no CMS
 function ProtectedRoute({ user }) {
@@ -87,15 +119,19 @@ function AppLayout({ user, isAuthorized, onLogout }) {
   }
 
   return (
-    <>
-      <Navbar user={user} isAuthorized={isAuthorized} onLogout={onLogout} />
+      <>
+        <Navbar
+            user={user}
+            isAuthorized={isAuthorized}
+            onLogout={onLogout}
+        />
 
-      <main>
-        <Outlet />
-      </main>
+        <main>
+          <Outlet />
+        </main>
 
-      <Footer />
-    </>
+        <Footer />
+      </>
   );
 }
 
@@ -106,16 +142,16 @@ function App() {
   // Verificar estado da autenticação Firebase
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
-      auth,
-      (firebaseUser) => {
-        setUser(firebaseUser);
-        setLoading(false);
-      },
-      (error) => {
-        console.error("Erro ao verificar autenticação:", error);
-        setUser(null);
-        setLoading(false);
-      }
+        auth,
+        (firebaseUser) => {
+          setUser(firebaseUser);
+          setLoading(false);
+        },
+        (error) => {
+          console.error("Erro ao verificar autenticação:", error);
+          setUser(null);
+          setLoading(false);
+        }
     );
 
     return () => unsubscribe();
@@ -132,81 +168,134 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>A carregar Career Hub...</p>
-      </div>
+        <div className="min-h-screen flex items-center justify-center">
+          <p>A carregar Career Hub...</p>
+        </div>
     );
   }
 
-  const isAuthorized = user && CMS_ALLOWED_UIDS.includes(user.uid);
+  const isAuthorized =
+      user && CMS_ALLOWED_UIDS.includes(user.uid);
 
   return (
-    <AppErrorBoundary>
-      <Router>
-        <Suspense
-          fallback={
-            <div className="min-h-[60vh] flex items-center justify-center" role="status">
-              A carregar página...
-            </div>
-          }
-        >
-          <Routes>
-            <Route
-              element={
-                <AppLayout user={user} isAuthorized={isAuthorized} onLogout={handleLogout} />
+      <AppErrorBoundary>
+        <Router>
+          {/* Repor scroll ao mudar de página */}
+          <ScrollToTop />
+
+          <Suspense
+              fallback={
+                <div
+                    className="min-h-[60vh] flex items-center justify-center"
+                    role="status"
+                >
+                  A carregar página...
+                </div>
               }
-            >
-              {/* Páginas públicas */}
-              <Route path="/" element={<Homepage />} />
-              <Route path="/projetos" element={<Projetos />} />
-              <Route path="/sobre" element={<Sobre />} />
-              <Route path="/experiencias" element={<Experiencias />} />
-              <Route path="/portfolio/:slug" element={<ProjetosDetalhe />} />
-              <Route path="/detalhe" element={<ProjetosDetalhe />} />
-              <Route path="/detalhe/:slug" element={<ProjetosDetalhe />} />
-
-              {/* Autenticação */}
+          >
+            <Routes>
               <Route
-                path="/login"
-                element={isAuthorized ? <Navigate to="/cms" replace /> : <Login />}
-              />
+                  element={
+                    <AppLayout
+                        user={user}
+                        isAuthorized={isAuthorized}
+                        onLogout={handleLogout}
+                    />
+                  }
+              >
+                {/* Páginas públicas */}
+                <Route path="/" element={<Homepage />} />
+                <Route path="/projetos" element={<Projetos />} />
+                <Route path="/sobre" element={<Sobre />} />
+                <Route
+                    path="/experiencias"
+                    element={<Experiencias />}
+                />
 
-              <Route path="/registo" element={<Registo />} />
+                {/* Detalhes dos projetos */}
+                <Route
+                    path="/portfolio/:slug"
+                    element={<ProjetosDetalhe />}
+                />
+                <Route
+                    path="/detalhe"
+                    element={<ProjetosDetalhe />}
+                />
+                <Route
+                    path="/detalhe/:slug"
+                    element={<ProjetosDetalhe />}
+                />
 
-              {/* Acesso não autorizado */}
-              <Route path="/acesso-negado" element={<Navigate to="/" replace />} />
+                {/* Autenticação */}
+                <Route
+                    path="/login"
+                    element={
+                      isAuthorized ? (
+                          <Navigate to="/cms" replace />
+                      ) : (
+                          <Login />
+                      )
+                    }
+                />
+                <Route path="/registo" element={<Registo />} />
 
-              {/* Área privada */}
-              <Route element={<ProtectedRoute user={user} />}>
-                <Route element={<CMSLayout onLogout={handleLogout} user={user} />}>
-                  <Route path="/cms/experiencias" element={<ExperienciasCMS />} />
-                  <Route path="/cms/projetos" element={<ProjetosCMS />} />
-                  <Route path="/cms/homepage" element={<HomepageCMS />} />
-                  <Route path="/cms/livros" element={<LivrosHub />} />
-                  <Route path="/cms/sobre" element={<SobreCMS />} />
-                  <Route path="/cms" element={<Dashboard />} />
-                  <Route path="/cms/biblioteca" element={<PerfilCMS />} />
+                {/* Acesso não autorizado */}
+                <Route
+                    path="/acesso-negado"
+                    element={<Navigate to="/" replace />}
+                />
+
+                {/* Área privada */}
+                <Route element={<ProtectedRoute user={user} />}>
+                  <Route
+                      element={
+                        <CMSLayout
+                            onLogout={handleLogout}
+                            user={user}
+                        />
+                      }
+                  >
+                    <Route
+                        path="/cms/experiencias"
+                        element={<ExperienciasCMS />}
+                    />
+                    <Route
+                        path="/cms/projetos"
+                        element={<ProjetosCMS />}
+                    />
+                    <Route
+                        path="/cms/homepage"
+                        element={<HomepageCMS />}
+                    />
+                    <Route
+                        path="/cms/livros"
+                        element={<LivrosHub />}
+                    />
+                    <Route
+                        path="/cms/sobre"
+                        element={<SobreCMS />}
+                    />
+                    <Route path="/cms" element={<Dashboard />} />
+                    <Route
+                        path="/cms/biblioteca"
+                        element={<PerfilCMS />}
+                    />
+                  </Route>
                 </Route>
-              </Route>
 
-              {/* Página não encontrada */}
-              <Route
-                path="*"
-                element={
-                  <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
-                    <h1 className="text-4xl font-semibold">404</h1>
-                    <p className="mt-3 text-gray-500">A página que procuras não existe.</p>
-                    <a href="/" className="mt-6 text-[#879EB6] hover:underline">
-                      Voltar à Homepage
-                    </a>
-                  </div>
-                }
-              />
-            </Route>
-          </Routes>
-        </Suspense>
-      </Router>
-    </AppErrorBoundary>
+                {/* Página não encontrada */}
+                <Route
+                    path="*"
+                    element={<Pagina404 />}
+
+
+
+                />
+              </Route>
+            </Routes>
+          </Suspense>
+        </Router>
+      </AppErrorBoundary>
   );
 }
 
