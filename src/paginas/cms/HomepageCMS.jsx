@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../../firebase/Firebaseconfig";
@@ -51,10 +50,7 @@ function HomepageCMS() {
     if (!imagePath) return null;
 
     // Compatibilidade com URLs antigos
-    if (
-        imagePath.startsWith("http://") ||
-        imagePath.startsWith("https://")
-    ) {
+    if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
       return imagePath;
     }
 
@@ -65,10 +61,7 @@ function HomepageCMS() {
   function isStoragePath(path) {
     if (!path) return false;
 
-    return (
-        !path.startsWith("http://") &&
-        !path.startsWith("https://")
-    );
+    return !path.startsWith("http://") && !path.startsWith("https://");
   }
 
   // Verificar autenticação e carregar Homepage
@@ -78,12 +71,10 @@ function HomepageCMS() {
     async function loadHomepage(uid) {
       try {
         const { data, error } = await supabase
-            .from("homepage")
-            .select(
-                "id, hero_title, hero_subtitle, introduction, hero_image, about_image, status"
-            )
-            .eq("firebase_uid", uid)
-            .maybeSingle();
+          .from("homepage")
+          .select("id, hero_title, hero_subtitle, introduction, hero_image, about_image, status")
+          .eq("firebase_uid", uid)
+          .maybeSingle();
 
         if (error) throw error;
 
@@ -124,9 +115,7 @@ function HomepageCMS() {
         console.error("Erro ao carregar Homepage:", error);
 
         if (isMounted) {
-          setErrorMessage(
-              "Não foi possível carregar os conteúdos da Homepage."
-          );
+          setErrorMessage("Não foi possível carregar os conteúdos da Homepage.");
         }
       } finally {
         if (isMounted) {
@@ -187,9 +176,7 @@ function HomepageCMS() {
   // Validar imagem selecionada
   function validateImage(file) {
     if (!allowedImageTypes.includes(file.type)) {
-      setErrorMessage(
-          "Formato não permitido. Utiliza JPG, PNG ou WEBP."
-      );
+      setErrorMessage("Formato não permitido. Utiliza JPG, PNG ou WEBP.");
       return false;
     }
 
@@ -280,18 +267,12 @@ function HomepageCMS() {
     const submitAction = event.nativeEvent?.submitter?.value || "save";
 
     const targetStatus =
-        submitAction === "publish"
-            ? "PUBLICADO"
-            : submitAction === "draft"
-                ? "RASCUNHO"
-                : status;
+      submitAction === "publish" ? "PUBLICADO" : submitAction === "draft" ? "RASCUNHO" : status;
 
     const user = auth.currentUser;
 
     if (!user || user.uid !== firebaseUid) {
-      setErrorMessage(
-          "Inicia sessão para guardar as alterações."
-      );
+      setErrorMessage("Inicia sessão para guardar as alterações.");
       return;
     }
 
@@ -369,18 +350,14 @@ function HomepageCMS() {
 
       if (homepageId) {
         result = await supabase
-            .from("homepage")
-            .update(homepageData)
-            .eq("id", homepageId)
-            .eq("firebase_uid", user.uid)
-            .select("id, status")
-            .single();
+          .from("homepage")
+          .update(homepageData)
+          .eq("id", homepageId)
+          .eq("firebase_uid", user.uid)
+          .select("id, status")
+          .single();
       } else {
-        result = await supabase
-            .from("homepage")
-            .insert(homepageData)
-            .select("id, status")
-            .single();
+        result = await supabase.from("homepage").insert(homepageData).select("id, status").single();
       }
 
       if (result.error) {
@@ -391,44 +368,23 @@ function HomepageCMS() {
       // 4. Eliminar imagens anteriores
       // --------------------------------
 
-      const imageWasChanged =
-          previousImagePath && (imageFile || removeImage);
+      const imageWasChanged = previousImagePath && (imageFile || removeImage);
 
-      if (
-          imageWasChanged &&
-          isStoragePath(previousImagePath)
-      ) {
+      if (imageWasChanged && isStoragePath(previousImagePath)) {
         try {
-          await deleteFile(
-              STORAGE_BUCKETS.HOMEPAGE,
-              previousImagePath
-          );
+          await deleteFile(STORAGE_BUCKETS.HOMEPAGE, previousImagePath);
         } catch (deleteError) {
-          console.error(
-              "Não foi possível eliminar a imagem principal anterior:",
-              deleteError
-          );
+          console.error("Não foi possível eliminar a imagem principal anterior:", deleteError);
         }
       }
 
-      const aboutImageWasChanged =
-          previousAboutImagePath &&
-          (aboutImageFile || removeAboutImage);
+      const aboutImageWasChanged = previousAboutImagePath && (aboutImageFile || removeAboutImage);
 
-      if (
-          aboutImageWasChanged &&
-          isStoragePath(previousAboutImagePath)
-      ) {
+      if (aboutImageWasChanged && isStoragePath(previousAboutImagePath)) {
         try {
-          await deleteFile(
-              STORAGE_BUCKETS.HOMEPAGE,
-              previousAboutImagePath
-          );
+          await deleteFile(STORAGE_BUCKETS.HOMEPAGE, previousAboutImagePath);
         } catch (deleteError) {
-          console.error(
-              "Não foi possível eliminar a imagem Sobre mim anterior:",
-              deleteError
-          );
+          console.error("Não foi possível eliminar a imagem Sobre mim anterior:", deleteError);
         }
       }
 
@@ -445,13 +401,9 @@ function HomepageCMS() {
         about_image: aboutImagePath || "",
       }));
 
-      setImagePreview(
-          heroImagePath ? getImageUrl(heroImagePath) : null
-      );
+      setImagePreview(heroImagePath ? getImageUrl(heroImagePath) : null);
 
-      setAboutImagePreview(
-          aboutImagePath ? getImageUrl(aboutImagePath) : null
-      );
+      setAboutImagePreview(aboutImagePath ? getImageUrl(aboutImagePath) : null);
 
       setImageFile(null);
       setRemoveImage(false);
@@ -460,11 +412,11 @@ function HomepageCMS() {
       setRemoveAboutImage(false);
 
       setSuccessMessage(
-          targetStatus === "PUBLICADO"
-              ? "Homepage publicada com sucesso."
-              : targetStatus === "RASCUNHO"
-                  ? "Homepage guardada como rascunho."
-                  : "Alterações guardadas com sucesso."
+        targetStatus === "PUBLICADO"
+          ? "Homepage publicada com sucesso."
+          : targetStatus === "RASCUNHO"
+            ? "Homepage guardada como rascunho."
+            : "Alterações guardadas com sucesso."
       );
     } catch (error) {
       console.error("Erro ao guardar Homepage:", error);
@@ -472,34 +424,22 @@ function HomepageCMS() {
       // Limpar uploads se a gravação falhar
       if (uploadedImagePath) {
         try {
-          await deleteFile(
-              STORAGE_BUCKETS.HOMEPAGE,
-              uploadedImagePath
-          );
+          await deleteFile(STORAGE_BUCKETS.HOMEPAGE, uploadedImagePath);
         } catch (deleteError) {
-          console.error(
-              "Não foi possível eliminar a imagem principal enviada:",
-              deleteError
-          );
+          console.error("Não foi possível eliminar a imagem principal enviada:", deleteError);
         }
       }
 
       if (uploadedAboutImagePath) {
         try {
-          await deleteFile(
-              STORAGE_BUCKETS.HOMEPAGE,
-              uploadedAboutImagePath
-          );
+          await deleteFile(STORAGE_BUCKETS.HOMEPAGE, uploadedAboutImagePath);
         } catch (deleteError) {
-          console.error(
-              "Não foi possível eliminar a imagem Sobre mim enviada:",
-              deleteError
-          );
+          console.error("Não foi possível eliminar a imagem Sobre mim enviada:", deleteError);
         }
       }
 
       setErrorMessage(
-          error.message ||
+        error.message ||
           "Não foi possível guardar os conteúdos. Verifica os dados e tenta novamente."
       );
     } finally {
@@ -508,285 +448,264 @@ function HomepageCMS() {
   }
 
   return (
-      <section className={`${styles.page} ${styles.homepagePage}`}>
-        {/* Cabeçalho */}
-        <header className={styles.header}>
-          <div>
-            <h1 className={styles.title}>Homepage</h1>
-            <p className={styles.description}>Gestão de página</p>
-          </div>
+    <section className={`${styles.page} ${styles.homepagePage}`}>
+      {/* Cabeçalho */}
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Homepage</h1>
+          <p className={styles.description}>Gestão de página</p>
+        </div>
 
-          {!loading && (
-              <span className={styles.status}>
+        {!loading && (
+          <span className={styles.status}>
             <span
-                className={`${styles.statusDot} ${
-                    status !== "PUBLICADO" ? styles.draftDot : ""
-                }`}
-                aria-hidden="true"
+              className={`${styles.statusDot} ${status !== "PUBLICADO" ? styles.draftDot : ""}`}
+              aria-hidden="true"
             />
-                {status}
+            {status}
           </span>
-          )}
-        </header>
-
-        {/* Carregamento */}
-        {loading ? (
-            <p className={styles.loading} role="status">
-              A carregar os conteúdos da Homepage...
-            </p>
-        ) : (
-            <form onSubmit={handleSubmit} className={styles.homepageForm}>
-              {/* 01 — Apresentação */}
-              <section className={styles.editorSection}>
-                <div className={styles.editorSectionHeader}>
-                  <div>
-                    <p className={styles.eyebrow}>01 — Apresentação</p>
-                    <h2 className={styles.editorSectionTitle}>
-                      Conteúdo principal
-                    </h2>
-                    <p className={styles.editorSectionDescription}>
-                      Conteúdos que aparecem na primeira secção da Homepage.
-                    </p>
-                  </div>
-                </div>
-
-                <div className={styles.fieldGrid}>
-                  <div className={`${styles.field} ${styles.fieldWide}`}>
-                    <label htmlFor="hero_title">Título principal</label>
-
-                    <input
-                        id="hero_title"
-                        name="hero_title"
-                        type="text"
-                        value={formData.hero_title}
-                        onChange={handleChange}
-                        className={styles.input}
-                        placeholder="Ex.: O meu Portefólio"
-                    />
-                  </div>
-
-                  <div className={`${styles.field} ${styles.fieldWide}`}>
-                    <label htmlFor="hero_subtitle">Subtítulo</label>
-
-                    <input
-                        id="hero_subtitle"
-                        name="hero_subtitle"
-                        type="text"
-                        value={formData.hero_subtitle}
-                        onChange={handleChange}
-                        className={styles.input}
-                        placeholder="Ex.: Olá, eu sou..."
-                    />
-                  </div>
-
-                  <div className={`${styles.field} ${styles.fieldWide}`}>
-                    <label htmlFor="introduction">
-                      Texto introdutório
-                    </label>
-
-                    <textarea
-                        id="introduction"
-                        name="introduction"
-                        rows={4}
-                        value={formData.introduction}
-                        onChange={handleChange}
-                        className={styles.input}
-                        placeholder="Escreve uma breve apresentação..."
-                    />
-                  </div>
-                </div>
-              </section>
-
-              {/* 02 — Imagem principal */}
-              <section className={styles.editorSection}>
-                <div className={styles.editorSectionHeader}>
-                  <div>
-                    <p className={styles.eyebrow}>02 — Visual</p>
-                    <h2 className={styles.editorSectionTitle}>
-                      Imagem principal
-                    </h2>
-                    <p className={styles.editorSectionDescription}>
-                      Escolhe a imagem apresentada na primeira secção da Homepage.
-                    </p>
-                  </div>
-                </div>
-
-                {imagePreview ? (
-                    <div>
-                      <div className={styles.coverPreview}>
-                        <img
-                            src={imagePreview}
-                            alt="Pré-visualização da imagem principal"
-                            style={{ objectFit: "contain" }}
-                        />
-                      </div>
-
-                      <div className={styles.actions}>
-                        <label
-                            htmlFor="hero-image-upload"
-                            className={styles.secondaryButton}
-                            style={{ cursor: "pointer" }}
-                        >
-                          Substituir imagem
-                        </label>
-
-                        <button
-                            type="button"
-                            onClick={handleRemoveImage}
-                            className={styles.secondaryButton}
-                        >
-                          Remover imagem
-                        </button>
-                      </div>
-                    </div>
-                ) : (
-                    <label
-                        htmlFor="hero-image-upload"
-                        className={`${styles.addSectionButton} ${styles.imageDropzone}`}
-                    >
-                      <strong>Selecionar imagem</strong>
-                      <span className={styles.helpText}>
-                  JPG, PNG ou WEBP · Máximo 5 MB
-                </span>
-                    </label>
-                )}
-
-                <input
-                    id="hero-image-upload"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleImageChange}
-                    className={styles.visuallyHidden}
-                />
-
-                <p className={styles.helpText}>
-                  A imagem é opcional. Podes substituí-la ou removê-la quando quiseres.
-                </p>
-              </section>
-
-              {/* 03 — Imagem Sobre mim */}
-              <section className={styles.editorSection}>
-                <div className={styles.editorSectionHeader}>
-                  <div>
-                    <p className={styles.eyebrow}>03 — Sobre mim</p>
-                    <h2 className={styles.editorSectionTitle}>
-                      Imagem de apresentação
-                    </h2>
-                    <p className={styles.editorSectionDescription}>
-                      Escolhe a fotografia apresentada na secção Sobre mim da Homepage.
-                    </p>
-                  </div>
-                </div>
-
-                {aboutImagePreview ? (
-                    <div>
-                      <div className={styles.coverPreview}>
-                        <img
-                            src={aboutImagePreview}
-                            alt="Pré-visualização da imagem Sobre mim"
-                            style={{ objectFit: "contain" }}
-                        />
-                      </div>
-
-                      <div className={styles.actions}>
-                        <label
-                            htmlFor="about-image-upload"
-                            className={styles.secondaryButton}
-                            style={{ cursor: "pointer" }}
-                        >
-                          Substituir imagem
-                        </label>
-
-                        <button
-                            type="button"
-                            onClick={handleRemoveAboutImage}
-                            className={styles.secondaryButton}
-                        >
-                          Remover imagem
-                        </button>
-                      </div>
-                    </div>
-                ) : (
-                    <label
-                        htmlFor="about-image-upload"
-                        className={`${styles.addSectionButton} ${styles.imageDropzone}`}
-                    >
-                      <strong>Selecionar imagem</strong>
-                      <span className={styles.helpText}>
-                  JPG, PNG ou WEBP · Máximo 5 MB
-                </span>
-                    </label>
-                )}
-
-                <input
-                    id="about-image-upload"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleAboutImageChange}
-                    className={styles.visuallyHidden}
-                />
-
-                <p className={styles.helpText}>
-                  Esta imagem é independente da imagem principal do header.
-                </p>
-              </section>
-
-              {/* Mensagens */}
-              {errorMessage && (
-                  <p
-                      className={`${styles.message} ${styles.errorMessage}`}
-                      role="alert"
-                  >
-                    {errorMessage}
-                  </p>
-              )}
-
-              {successMessage && (
-                  <p
-                      className={`${styles.message} ${styles.successMessage}`}
-                      role="status"
-                  >
-                    {successMessage}
-                  </p>
-              )}
-
-              {/* Ações */}
-              <div className={styles.formActions}>
-                <button
-                    type="submit"
-                    name="action"
-                    value="save"
-                    disabled={saving || !firebaseUid}
-                    className={styles.secondaryButton}
-                >
-                  {saving ? "A guardar..." : "Guardar alterações"}
-                </button>
-
-                <button
-                    type="submit"
-                    name="action"
-                    value="draft"
-                    disabled={saving || !firebaseUid}
-                    className={styles.secondaryButton}
-                >
-                  Guardar como rascunho
-                </button>
-
-                <button
-                    type="submit"
-                    name="action"
-                    value="publish"
-                    disabled={saving || !firebaseUid}
-                    className={styles.primaryButton}
-                >
-                  {saving ? "A guardar..." : "Publicar"}
-                </button>
-              </div>
-            </form>
         )}
-      </section>
+      </header>
+
+      {/* Carregamento */}
+      {loading ? (
+        <p className={styles.loading} role="status">
+          A carregar os conteúdos da Homepage...
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit} className={styles.homepageForm}>
+          {/* 01 — Apresentação */}
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>01 — Apresentação</p>
+                <h2 className={styles.editorSectionTitle}>Conteúdo principal</h2>
+                <p className={styles.editorSectionDescription}>
+                  Conteúdos que aparecem na primeira secção da Homepage.
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.fieldGrid}>
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="hero_title">Título principal</label>
+
+                <input
+                  id="hero_title"
+                  name="hero_title"
+                  type="text"
+                  value={formData.hero_title}
+                  onChange={handleChange}
+                  className={styles.input}
+                  placeholder="Ex.: O meu Portefólio"
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="hero_subtitle">Subtítulo</label>
+
+                <input
+                  id="hero_subtitle"
+                  name="hero_subtitle"
+                  type="text"
+                  value={formData.hero_subtitle}
+                  onChange={handleChange}
+                  className={styles.input}
+                  placeholder="Ex.: Olá, eu sou..."
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="introduction">Texto introdutório</label>
+
+                <textarea
+                  id="introduction"
+                  name="introduction"
+                  rows={4}
+                  value={formData.introduction}
+                  onChange={handleChange}
+                  className={styles.input}
+                  placeholder="Escreve uma breve apresentação..."
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* 02 — Imagem principal */}
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>02 — Visual</p>
+                <h2 className={styles.editorSectionTitle}>Imagem principal</h2>
+                <p className={styles.editorSectionDescription}>
+                  Escolhe a imagem apresentada na primeira secção da Homepage.
+                </p>
+              </div>
+            </div>
+
+            {imagePreview ? (
+              <div>
+                <div className={styles.coverPreview}>
+                  <img
+                    src={imagePreview}
+                    alt="Pré-visualização da imagem principal"
+                    style={{ objectFit: "contain" }}
+                  />
+                </div>
+
+                <div className={styles.actions}>
+                  <label
+                    htmlFor="hero-image-upload"
+                    className={styles.secondaryButton}
+                    style={{ cursor: "pointer" }}
+                  >
+                    Substituir imagem
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className={styles.secondaryButton}
+                  >
+                    Remover imagem
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label
+                htmlFor="hero-image-upload"
+                className={`${styles.addSectionButton} ${styles.imageDropzone}`}
+              >
+                <strong>Selecionar imagem</strong>
+                <span className={styles.helpText}>JPG, PNG ou WEBP · Máximo 5 MB</span>
+              </label>
+            )}
+
+            <input
+              id="hero-image-upload"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              className={styles.visuallyHidden}
+            />
+
+            <p className={styles.helpText}>
+              A imagem é opcional. Podes substituí-la ou removê-la quando quiseres.
+            </p>
+          </section>
+
+          {/* 03 — Imagem Sobre mim */}
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>03 — Sobre mim</p>
+                <h2 className={styles.editorSectionTitle}>Imagem de apresentação</h2>
+                <p className={styles.editorSectionDescription}>
+                  Escolhe a fotografia apresentada na secção Sobre mim da Homepage.
+                </p>
+              </div>
+            </div>
+
+            {aboutImagePreview ? (
+              <div>
+                <div className={styles.coverPreview}>
+                  <img
+                    src={aboutImagePreview}
+                    alt="Pré-visualização da imagem Sobre mim"
+                    style={{ objectFit: "contain" }}
+                  />
+                </div>
+
+                <div className={styles.actions}>
+                  <label
+                    htmlFor="about-image-upload"
+                    className={styles.secondaryButton}
+                    style={{ cursor: "pointer" }}
+                  >
+                    Substituir imagem
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleRemoveAboutImage}
+                    className={styles.secondaryButton}
+                  >
+                    Remover imagem
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label
+                htmlFor="about-image-upload"
+                className={`${styles.addSectionButton} ${styles.imageDropzone}`}
+              >
+                <strong>Selecionar imagem</strong>
+                <span className={styles.helpText}>JPG, PNG ou WEBP · Máximo 5 MB</span>
+              </label>
+            )}
+
+            <input
+              id="about-image-upload"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleAboutImageChange}
+              className={styles.visuallyHidden}
+            />
+
+            <p className={styles.helpText}>
+              Esta imagem é independente da imagem principal do header.
+            </p>
+          </section>
+
+          {/* Mensagens */}
+          {errorMessage && (
+            <p className={`${styles.message} ${styles.errorMessage}`} role="alert">
+              {errorMessage}
+            </p>
+          )}
+
+          {successMessage && (
+            <p className={`${styles.message} ${styles.successMessage}`} role="status">
+              {successMessage}
+            </p>
+          )}
+
+          {/* Ações */}
+          <div className={styles.formActions}>
+            <button
+              type="submit"
+              name="action"
+              value="save"
+              disabled={saving || !firebaseUid}
+              className={styles.secondaryButton}
+            >
+              {saving ? "A guardar..." : "Guardar alterações"}
+            </button>
+
+            <button
+              type="submit"
+              name="action"
+              value="draft"
+              disabled={saving || !firebaseUid}
+              className={styles.secondaryButton}
+            >
+              Guardar como rascunho
+            </button>
+
+            <button
+              type="submit"
+              name="action"
+              value="publish"
+              disabled={saving || !firebaseUid}
+              className={styles.primaryButton}
+            >
+              {saving ? "A guardar..." : "Publicar"}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
 
 export default HomepageCMS;
-

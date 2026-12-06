@@ -69,84 +69,84 @@ export default function ExperienciasCMS() {
 
   function getImageUrl(experience) {
     return experience.image_path
-        ? getPublicUrl(STORAGE_BUCKETS.EXPERIENCES, experience.image_path)
-        : null;
+      ? getPublicUrl(STORAGE_BUCKETS.EXPERIENCES, experience.image_path)
+      : null;
   }
 
   return (
-      <ContentCMS
-          styles={{
-            cmsPage: "mx-auto max-w-4xl",
-            errorMessage: "mb-5 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700",
-            successMessage: "mb-5 rounded-md bg-green-50 px-4 py-3 text-sm text-green-700",
-          }}
-          errorMessage={cms.showForm ? "" : cms.errorMessage}
-          successMessage={cms.showForm ? "" : cms.successMessage}
-          header={
-            <ExperiencesHeader
-                onNewExperience={cms.handleNewExperience}
-                disabled={!cms.firebaseUid || cms.loading}
-                showNewButton={!cms.showForm}
-            />
-          }
-          tabs={
-            !cms.loading && !cms.showForm ? (
-                <ExperienceTabs
-                    activeStatus={cms.activeStatus}
-                    onChange={cms.setActiveStatus}
-                    publishedCount={cms.publishedExperiences.length}
-                    draftCount={cms.draftExperiences.length}
-                />
-            ) : null
-          }
-      >
-        {cms.loading ? (
-            <p className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500">
-              A carregar experiências...
-            </p>
-        ) : cms.showForm ? (
-            <ExperienceEditorModal
-                styles={styles}
-                show={cms.showForm}
-                editingId={cms.editingId}
-                errorMessage={cms.errorMessage}
-                successMessage={cms.successMessage}
-                modalRef={modalRef}
-                onClose={cms.handleCancel}
-            >
-                <ExperienceForm
-                    styles={styles}
-                    formData={cms.formData}
-                    handleSubmit={cms.handleSubmit}
-                    handleChange={cms.handleChange}
-                    imagePreview={cms.imagePreview}
-                    handleRemoveImage={cms.handleRemoveImage}
-                    handleImageChange={cms.handleImageChange}
-                    editingId={cms.editingId}
-                    sections={cms.sections}
-                    loadingSections={cms.loadingSections}
-                    saving={cms.saving}
-                    savingSections={cms.savingSections}
-                    handleAddSection={cms.handleAddSection}
-                    handleChangeSection={cms.handleChangeSection}
-                    handleDeleteSection={cms.handleDeleteSection}
-                    handleMoveSection={cms.handleMoveSection}
-                    handleCancel={cms.handleCancel}
-                />
-            </ExperienceEditorModal>
-        ) : (
-            <ExperienceList
-                experiences={cms.visibleExperiences}
-                activeStatus={cms.activeStatus}
-                onNewExperience={cms.handleNewExperience}
-                onEditExperience={cms.handleEditExperience}
-                onTogglePublication={cms.handleTogglePublication}
-                onDeleteExperience={cms.handleDeleteExperience}
-                actionExperienceId={cms.actionExperienceId}
-                getImageUrl={getImageUrl}
-                disabled={!cms.firebaseUid}
-            />
-        )}
-      </ContentCMS>
+    <ContentCMS
+      styles={{
+        cmsPage: "mx-auto max-w-4xl",
+        errorMessage: "mb-5 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700",
+        successMessage: "mb-5 rounded-md bg-green-50 px-4 py-3 text-sm text-green-700",
+      }}
+      errorMessage={cms.showForm ? "" : cms.errorMessage}
+      successMessage={cms.showForm ? "" : cms.successMessage}
+      header={
+        <ExperiencesHeader
+          onNewExperience={cms.handleNewExperience}
+          disabled={!cms.firebaseUid || cms.loading}
+          showNewButton={!cms.showForm}
+        />
+      }
+      tabs={
+        !cms.loading && !cms.showForm ? (
+          <ExperienceTabs
+            activeStatus={cms.activeStatus}
+            onChange={cms.setActiveStatus}
+            publishedCount={cms.publishedExperiences.length}
+            draftCount={cms.draftExperiences.length}
+          />
+        ) : null
+      }
+    >
+      {cms.loading ? (
+        <p className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500">
+          A carregar experiências...
+        </p>
+      ) : cms.showForm ? (
+        <ExperienceEditorModal
+          styles={styles}
+          show={cms.showForm}
+          editingId={cms.editingId}
+          errorMessage={cms.errorMessage}
+          successMessage={cms.successMessage}
+          modalRef={modalRef}
+          onClose={cms.handleCancel}
+        >
+          <ExperienceForm
+            styles={styles}
+            formData={cms.formData}
+            handleSubmit={cms.handleSubmit}
+            handleChange={cms.handleChange}
+            imagePreview={cms.imagePreview}
+            handleRemoveImage={cms.handleRemoveImage}
+            handleImageChange={cms.handleImageChange}
+            editingId={cms.editingId}
+            sections={cms.sections}
+            loadingSections={cms.loadingSections}
+            saving={cms.saving}
+            savingSections={cms.savingSections}
+            handleAddSection={cms.handleAddSection}
+            handleChangeSection={cms.handleChangeSection}
+            handleDeleteSection={cms.handleDeleteSection}
+            handleMoveSection={cms.handleMoveSection}
+            handleCancel={cms.handleCancel}
+          />
+        </ExperienceEditorModal>
+      ) : (
+        <ExperienceList
+          experiences={cms.visibleExperiences}
+          activeStatus={cms.activeStatus}
+          onNewExperience={cms.handleNewExperience}
+          onEditExperience={cms.handleEditExperience}
+          onTogglePublication={cms.handleTogglePublication}
+          onDeleteExperience={cms.handleDeleteExperience}
+          actionExperienceId={cms.actionExperienceId}
+          getImageUrl={getImageUrl}
+          disabled={!cms.firebaseUid}
+        />
+      )}
+    </ContentCMS>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 
 import { getPublishedHomepage } from "../services/homepageService";
@@ -62,11 +61,11 @@ export function useHomepageData() {
 
   // Estado de carregamento inicial
   const loading =
-      homepageQuery.isLoading ||
-      projectsQuery.isLoading ||
-      experiencesQuery.isLoading ||
-      profileQuery.isLoading ||
-      (!!profileId && socialLinksQuery.isLoading);
+    homepageQuery.isLoading ||
+    projectsQuery.isLoading ||
+    experiencesQuery.isLoading ||
+    profileQuery.isLoading ||
+    (!!profileId && socialLinksQuery.isLoading);
 
   return {
     homepage: homepageQuery.data ?? null,

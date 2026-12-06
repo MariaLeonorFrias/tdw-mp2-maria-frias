@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import styles from "../cms_css/ProjetosCMS.module.css";
 
-import {
-  getPublicUrl,
-  STORAGE_BUCKETS,
-} from "../../supabase/storageService";
+import { getPublicUrl, STORAGE_BUCKETS } from "../../supabase/storageService";
 
 import ProjectsHeader from "../components_projetos/ProjectsHeader";
 import ProjectTabs from "../components_projetos/ProjectTabs";
@@ -41,18 +38,16 @@ const emptyProject = {
 
 function createSlug(value) {
   return value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function createSectionId() {
-  return `new-${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2, 9)}`;
+  return `new-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 function getProjectFormData(project) {
@@ -64,8 +59,8 @@ function getProjectFormData(project) {
     year: project.year || "",
     cover_image: project.cover_image || "",
     technologies: Array.isArray(project.technologies)
-        ? project.technologies.join(", ")
-        : project.technologies || "",
+      ? project.technologies.join(", ")
+      : project.technologies || "",
     project_url: project.project_url || "",
     github_repo_url: project.github_repo_url || "",
     featured: Boolean(project.featured),
@@ -100,21 +95,21 @@ function normalizeSectionForEditor(section) {
 
 function getSectionsSnapshot(sections) {
   return JSON.stringify(
-      sections.map((section) => ({
-        id: section.id,
-        title: section.title,
-        section_type: section.section_type,
-        content: section.content,
-        display_order: section.display_order,
+    sections.map((section) => ({
+      id: section.id,
+      title: section.title,
+      section_type: section.section_type,
+      content: section.content,
+      display_order: section.display_order,
 
-        imageFile: section.imageFile
-            ? {
-              name: section.imageFile.name,
-              size: section.imageFile.size,
-              lastModified: section.imageFile.lastModified,
-            }
-            : null,
-      }))
+      imageFile: section.imageFile
+        ? {
+            name: section.imageFile.name,
+            size: section.imageFile.size,
+            lastModified: section.imageFile.lastModified,
+          }
+        : null,
+    }))
   );
 }
 
@@ -188,19 +183,13 @@ export default function ProjetosCMS() {
   // PROJETOS PUBLICADOS E RASCUNHOS
   // --------------------------------------------------
 
-  const publishedProjects = projects.filter(
-      (project) => project.status === "PUBLICADO"
-  );
+  const publishedProjects = projects.filter((project) => project.status === "PUBLICADO");
 
   const draftProjects = projects.filter(
-      (project) =>
-          !project.status || project.status === "RASCUNHO"
+    (project) => !project.status || project.status === "RASCUNHO"
   );
 
-  const visibleProjects =
-      activeStatus === "PUBLICADO"
-          ? publishedProjects
-          : draftProjects;
+  const visibleProjects = activeStatus === "PUBLICADO" ? publishedProjects : draftProjects;
   // --------------------------------------------------
   // LIMPAR BLOCOS DO EDITOR
   // --------------------------------------------------
@@ -267,12 +256,8 @@ export default function ProjetosCMS() {
       const loadedSections = await loadSections(project.id);
 
       const normalizedSections = (loadedSections || [])
-          .map(normalizeSectionForEditor)
-          .sort(
-              (a, b) =>
-                  (a.display_order ?? 0) -
-                  (b.display_order ?? 0)
-          );
+        .map(normalizeSectionForEditor)
+        .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
 
       setDraftSections(normalizedSections);
       setOriginalSections(normalizedSections);
@@ -288,7 +273,7 @@ export default function ProjetosCMS() {
   // --------------------------------------------------
 
   function handleProjectChange(event) {
-    const {name, value, type, checked} = event.target;
+    const { name, value, type, checked } = event.target;
 
     setFormData((previous) => {
       const updatedData = {
@@ -313,25 +298,17 @@ export default function ProjetosCMS() {
 
     if (!file) return;
 
-    const acceptedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
+    const acceptedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!acceptedTypes.includes(file.type)) {
-      setErrorMessage(
-          "Seleciona uma imagem JPG, PNG ou WEBP."
-      );
+      setErrorMessage("Seleciona uma imagem JPG, PNG ou WEBP.");
 
       event.target.value = "";
       return;
     }
 
     if (file.size > 8 * 1024 * 1024) {
-      setErrorMessage(
-          "A imagem não pode ultrapassar 8 MB."
-      );
+      setErrorMessage("A imagem não pode ultrapassar 8 MB.");
 
       event.target.value = "";
       return;
@@ -365,10 +342,7 @@ export default function ProjetosCMS() {
       return;
     }
 
-    const publicUrl = getPublicUrl(
-        STORAGE_BUCKETS.PROJECTS,
-        formData.cover_image
-    );
+    const publicUrl = getPublicUrl(STORAGE_BUCKETS.PROJECTS, formData.cover_image);
 
     setCoverPreviewUrl(publicUrl || "");
   }, [selectedCover, formData.cover_image]);
@@ -399,10 +373,7 @@ export default function ProjetosCMS() {
       imagePreview: "",
     };
 
-    setDraftSections((previous) => [
-      ...previous,
-      newSection,
-    ]);
+    setDraftSections((previous) => [...previous, newSection]);
   }
 
   // --------------------------------------------------
@@ -411,23 +382,23 @@ export default function ProjetosCMS() {
 
   function handleChangeSection(sectionId, changes) {
     setDraftSections((previous) =>
-        previous.map((section) => {
-          if (section.id !== sectionId) {
-            return section;
-          }
+      previous.map((section) => {
+        if (section.id !== sectionId) {
+          return section;
+        }
 
-          return {
-            ...section,
-            ...changes,
+        return {
+          ...section,
+          ...changes,
 
-            content: changes.content
-                ? {
-                  ...section.content,
-                  ...changes.content,
-                }
-                : section.content,
-          };
-        })
+          content: changes.content
+            ? {
+                ...section.content,
+                ...changes.content,
+              }
+            : section.content,
+        };
+      })
     );
   }
 
@@ -436,21 +407,19 @@ export default function ProjetosCMS() {
   // --------------------------------------------------
 
   function handleDeleteSection(sectionId) {
-    const section = draftSections.find(
-        (item) => item.id === sectionId
-    );
+    const section = draftSections.find((item) => item.id === sectionId);
 
     if (section?.imagePreview?.startsWith("blob:")) {
       URL.revokeObjectURL(section.imagePreview);
     }
 
     setDraftSections((previous) =>
-        previous
-            .filter((section) => section.id !== sectionId)
-            .map((section, index) => ({
-              ...section,
-              display_order: index,
-            }))
+      previous
+        .filter((section) => section.id !== sectionId)
+        .map((section, index) => ({
+          ...section,
+          display_order: index,
+        }))
     );
   }
 
@@ -460,33 +429,17 @@ export default function ProjetosCMS() {
 
   function handleMoveSection(sectionId, direction) {
     setDraftSections((previous) => {
-      const ordered = [...previous].sort(
-          (a, b) =>
-              (a.display_order ?? 0) -
-              (b.display_order ?? 0)
-      );
+      const ordered = [...previous].sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
 
-      const currentIndex = ordered.findIndex(
-          (section) => section.id === sectionId
-      );
+      const currentIndex = ordered.findIndex((section) => section.id === sectionId);
 
-      const targetIndex =
-          direction === "up"
-              ? currentIndex - 1
-              : currentIndex + 1;
+      const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
 
-      if (
-          currentIndex === -1 ||
-          targetIndex < 0 ||
-          targetIndex >= ordered.length
-      ) {
+      if (currentIndex === -1 || targetIndex < 0 || targetIndex >= ordered.length) {
         return previous;
       }
 
-      const [movedSection] = ordered.splice(
-          currentIndex,
-          1
-      );
+      const [movedSection] = ordered.splice(currentIndex, 1);
 
       ordered.splice(targetIndex, 0, movedSection);
 
@@ -516,44 +469,29 @@ export default function ProjetosCMS() {
     }
 
     if (!firebaseUid) {
-      setErrorMessage(
-          "Não foi possível identificar o utilizador autenticado."
-      );
+      setErrorMessage("Não foi possível identificar o utilizador autenticado.");
       return;
     }
 
     // Validar os blocos
     for (const section of draftSections) {
       if (!section.title.trim()) {
-        setErrorMessage(
-            "Todas as secções precisam de um título."
-        );
+        setErrorMessage("Todas as secções precisam de um título.");
         return;
       }
 
-      const needsImage =
-          section.section_type === "image" ||
-          section.section_type === "text_image";
+      const needsImage = section.section_type === "image" || section.section_type === "text_image";
 
-      if (
-          needsImage &&
-          !section.imageFile &&
-          !section.image_url
-      ) {
-        setErrorMessage(
-            `A secção "${section.title}" precisa de uma imagem.`
-        );
+      if (needsImage && !section.imageFile && !section.image_url) {
+        setErrorMessage(`A secção "${section.title}" precisa de uma imagem.`);
         return;
       }
 
       if (
-          (section.section_type === "text" ||
-              section.section_type === "text_image") &&
-          !section.content?.text?.trim()
+        (section.section_type === "text" || section.section_type === "text_image") &&
+        !section.content?.text?.trim()
       ) {
-        setErrorMessage(
-            `Preenche o texto da secção "${section.title}".`
-        );
+        setErrorMessage(`Preenche o texto da secção "${section.title}".`);
         return;
       }
     }
@@ -564,14 +502,12 @@ export default function ProjetosCMS() {
       short_description: formData.short_description.trim(),
       category: formData.category.trim(),
 
-      year: formData.year
-          ? Number(formData.year)
-          : null,
+      year: formData.year ? Number(formData.year) : null,
 
       technologies: formData.technologies
-          .split(",")
-          .map((technology) => technology.trim())
-          .filter(Boolean),
+        .split(",")
+        .map((technology) => technology.trim())
+        .filter(Boolean),
 
       project_url: formData.project_url.trim(),
       github_repo_url: formData.github_repo_url.trim(),
@@ -580,9 +516,7 @@ export default function ProjetosCMS() {
       featured_order: Number(formData.featured_order) || 0,
     };
 
-    const originalSectionsBeforeSave = [
-      ...originalSectionsRef.current,
-    ];
+    const originalSectionsBeforeSave = [...originalSectionsRef.current];
 
     try {
       // 1. Guardar os dados gerais
@@ -593,9 +527,7 @@ export default function ProjetosCMS() {
       });
 
       if (!savedProject?.id) {
-        throw new Error(
-            "Não foi possível obter o projeto guardado."
-        );
+        throw new Error("Não foi possível obter o projeto guardado.");
       }
 
       const updatedFormData = {
@@ -611,9 +543,7 @@ export default function ProjetosCMS() {
 
       // 2. Ordenar os blocos
       const orderedSections = [...draftSections].sort(
-          (a, b) =>
-              (a.display_order ?? 0) -
-              (b.display_order ?? 0)
+        (a, b) => (a.display_order ?? 0) - (b.display_order ?? 0)
       );
 
       const syncedSections = [];
@@ -632,12 +562,12 @@ export default function ProjetosCMS() {
             // Não transportar referências de imagem antigas
             // para secções que já não utilizam imagens.
             ...(section.section_type === "text"
-                ? {
+              ? {
                   alt: "",
                   image_alt: "",
                   caption: "",
                 }
-                : {}),
+              : {}),
           },
 
           display_order: index,
@@ -651,9 +581,7 @@ export default function ProjetosCMS() {
         });
 
         if (!savedSection?.id) {
-          throw new Error(
-              `Não foi possível guardar a secção "${section.title}".`
-          );
+          throw new Error(`Não foi possível guardar a secção "${section.title}".`);
         }
 
         const savedContent = savedSection.content || {};
@@ -664,36 +592,24 @@ export default function ProjetosCMS() {
           isNew: false,
           imageFile: null,
 
-          image_url:
-              savedContent.image_url ||
-              section.image_url ||
-              "",
+          image_url: savedContent.image_url || section.image_url || "",
 
-          imagePreview:
-              savedContent.image_url ||
-              section.imagePreview ||
-              "",
+          imagePreview: savedContent.image_url || section.imagePreview || "",
         };
 
         syncedSections.push(syncedSection);
 
         // Atualizar imediatamente o ID de um bloco novo
         setDraftSections((previous) =>
-            previous.map((item) =>
-                item.id === section.id
-                    ? syncedSection
-                    : item
-            )
+          previous.map((item) => (item.id === section.id ? syncedSection : item))
         );
       }
 
       // 4. Identificar secções eliminadas
-      const remainingIds = new Set(
-          syncedSections.map((section) => section.id)
-      );
+      const remainingIds = new Set(syncedSections.map((section) => section.id));
 
       const removedSections = originalSectionsBeforeSave.filter(
-          (section) => !remainingIds.has(section.id)
+        (section) => !remainingIds.has(section.id)
       );
 
       // 5. Eliminar secções removidas no Supabase
@@ -708,26 +624,17 @@ export default function ProjetosCMS() {
       const refreshedSections = await loadSections(savedProject.id);
 
       const normalizedSections = (refreshedSections || [])
-          .map(normalizeSectionForEditor)
-          .sort(
-              (a, b) =>
-                  (a.display_order ?? 0) -
-                  (b.display_order ?? 0)
-          );
+        .map(normalizeSectionForEditor)
+        .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
 
       setDraftSections(normalizedSections);
       setOriginalSections(normalizedSections);
       originalSectionsRef.current = normalizedSections;
-
     } catch (error) {
-      console.error(
-          "Erro ao guardar projeto e secções:",
-          error
-      );
+      console.error("Erro ao guardar projeto e secções:", error);
 
       setErrorMessage(
-          error?.message ||
-          "Ocorreu um erro ao guardar o projeto e o respetivo conteúdo."
+        error?.message || "Ocorreu um erro ao guardar o projeto e o respetivo conteúdo."
       );
     }
   }
@@ -737,18 +644,12 @@ export default function ProjetosCMS() {
   // --------------------------------------------------
 
   function hasUnsavedChanges() {
-    const projectChanged =
-        projectSnapshotRef.current !== JSON.stringify(formData);
+    const projectChanged = projectSnapshotRef.current !== JSON.stringify(formData);
 
     const sectionsChanged =
-        getSectionsSnapshot(draftSections) !==
-        getSectionsSnapshot(originalSections);
+      getSectionsSnapshot(draftSections) !== getSectionsSnapshot(originalSections);
 
-    return Boolean(
-        projectChanged ||
-        sectionsChanged ||
-        selectedCover
-    );
+    return Boolean(projectChanged || sectionsChanged || selectedCover);
   }
 
   // --------------------------------------------------
@@ -758,7 +659,7 @@ export default function ProjetosCMS() {
   function closeProjectModal(force = false) {
     if (!force && hasUnsavedChanges()) {
       const confirmed = window.confirm(
-          "Existem alterações que ainda não foram guardadas. Queres sair mesmo assim?"
+        "Existem alterações que ainda não foram guardadas. Queres sair mesmo assim?"
       );
 
       if (!confirmed) return;
@@ -807,8 +708,7 @@ export default function ProjetosCMS() {
     ].join(",");
 
     const focusTimeout = window.setTimeout(() => {
-      const focusableElements =
-          modalRef.current?.querySelectorAll(focusableSelector);
+      const focusableElements = modalRef.current?.querySelectorAll(focusableSelector);
 
       focusableElements?.[0]?.focus();
     }, 50);
@@ -824,27 +724,18 @@ export default function ProjetosCMS() {
         return;
       }
 
-      const focusableElements = [
-        ...modalRef.current.querySelectorAll(focusableSelector),
-      ];
+      const focusableElements = [...modalRef.current.querySelectorAll(focusableSelector)];
 
       if (!focusableElements.length) return;
 
       const firstElement = focusableElements[0];
 
-      const lastElement =
-          focusableElements[focusableElements.length - 1];
+      const lastElement = focusableElements[focusableElements.length - 1];
 
-      if (
-          event.shiftKey &&
-          document.activeElement === firstElement
-      ) {
+      if (event.shiftKey && document.activeElement === firstElement) {
         event.preventDefault();
         lastElement.focus();
-      } else if (
-          !event.shiftKey &&
-          document.activeElement === lastElement
-      ) {
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
         event.preventDefault();
         firstElement.focus();
       }
@@ -855,10 +746,7 @@ export default function ProjetosCMS() {
     return () => {
       window.clearTimeout(focusTimeout);
 
-      document.removeEventListener(
-          "keydown",
-          handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
 
       document.body.style.overflow = previousOverflow;
     };
@@ -897,84 +785,82 @@ export default function ProjetosCMS() {
   // --------------------------------------------------
 
   return (
-      <ContentCMS
+    <ContentCMS
+      styles={styles}
+      pageRef={pageRef}
+      errorMessage={errorMessage}
+      successMessage={successMessage}
+      header={
+        <ProjectsHeader
           styles={styles}
-          pageRef={pageRef}
+          onNewProject={handleNewProject}
+          disabled={loading || !firebaseUid}
+        />
+      }
+      tabs={
+        <ProjectTabs
+          styles={styles}
+          activeStatus={activeStatus}
+          onChange={setActiveStatus}
+          publishedCount={publishedProjects.length}
+          draftCount={draftProjects.length}
+        />
+      }
+    >
+      <>
+        {loading ? (
+          <div className={styles.loadingState}>A carregar projetos...</div>
+        ) : visibleProjects.length === 0 ? (
+          <ProjectsEmptyState
+            styles={styles}
+            activeStatus={activeStatus}
+            onNewProject={handleNewProject}
+          />
+        ) : (
+          <ProjectGrid
+            projects={visibleProjects}
+            styles={styles}
+            onEdit={handleEditProject}
+            onTogglePublication={handleTogglePublication}
+            onDelete={handleDeleteProject}
+            actionProjectId={actionProjectId}
+          />
+        )}
+
+        <ProjectEditorModal
+          styles={styles}
+          show={showForm}
+          editingId={editingId}
           errorMessage={errorMessage}
           successMessage={successMessage}
-          header={
-            <ProjectsHeader
-                styles={styles}
-                onNewProject={handleNewProject}
-                disabled={loading || !firebaseUid}
-            />
-          }
-          tabs={
-            <ProjectTabs
-                styles={styles}
-                activeStatus={activeStatus}
-                onChange={setActiveStatus}
-                publishedCount={publishedProjects.length}
-                draftCount={draftProjects.length}
-            />
-          }
-      >
-        <>
-          {loading ? (
-              <div className={styles.loadingState}>
-                A carregar projetos...
-              </div>
-          ) : visibleProjects.length === 0 ? (
-              <ProjectsEmptyState
-                  styles={styles}
-                  activeStatus={activeStatus}
-                  onNewProject={handleNewProject}
-              />
-          ) : (
-              <ProjectGrid
-                  projects={visibleProjects}
-                  styles={styles}
-                  onEdit={handleEditProject}
-                  onTogglePublication={handleTogglePublication}
-                  onDelete={handleDeleteProject}
-                  actionProjectId={actionProjectId}
-              />
-          )}
-
-          <ProjectEditorModal
-              styles={styles}
-              show={showForm}
-              editingId={editingId}
-              errorMessage={errorMessage}
-              successMessage={successMessage}
-              modalRef={modalRef}
-              onClose={() => closeProjectModal()}
+          modalRef={modalRef}
+          onClose={() => closeProjectModal()}
+        >
+          <ProjectForm
+            styles={styles}
+            formData={formData}
+            onChange={handleProjectChange}
+            onCoverChange={handleCoverChange}
+            selectedCover={selectedCover}
+            coverPreviewUrl={coverPreviewUrl}
+            onSubmit={handleProjectSubmit}
+            onClose={() => closeProjectModal()}
+            saving={saving}
+            isEditing={Boolean(editingId)}
           >
-            <ProjectForm
-                styles={styles}
-                formData={formData}
-                onChange={handleProjectChange}
-                onCoverChange={handleCoverChange}
-                selectedCover={selectedCover}
-                coverPreviewUrl={coverPreviewUrl}
-                onSubmit={handleProjectSubmit}
-                onClose={() => closeProjectModal()}
-                saving={saving}
-                isEditing={Boolean(editingId)}
-            >
-              <ProjectSectionsEditor
-                  styles={styles}
-                  sections={draftSections}
-                  loadingSections={loadingSections}
-                  saving={saving}
-                  onAddSection={handleAddSection}
-                  onChangeSection={handleChangeSection}
-                  onDeleteSection={handleDeleteSection}
-                  onMoveSection={handleMoveSection}
-              />
-            </ProjectForm>
-          </ProjectEditorModal>
-        </>
-      </ContentCMS>
+            <ProjectSectionsEditor
+              styles={styles}
+              sections={draftSections}
+              loadingSections={loadingSections}
+              saving={saving}
+              onAddSection={handleAddSection}
+              onChangeSection={handleChangeSection}
+              onDeleteSection={handleDeleteSection}
+              onMoveSection={handleMoveSection}
+            />
+          </ProjectForm>
+        </ProjectEditorModal>
+      </>
+    </ContentCMS>
   );
 }

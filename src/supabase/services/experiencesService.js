@@ -1,11 +1,5 @@
-
 import { supabase } from "../supabaseService";
-import {
-  uploadFile,
-  deleteFile,
-  getPublicUrl,
-  STORAGE_BUCKETS,
-} from "../storageService";
+import { uploadFile, deleteFile, getPublicUrl, STORAGE_BUCKETS } from "../storageService";
 
 // --------------------------------------------------
 // FUNÇÕES AUXILIARES
@@ -15,8 +9,8 @@ function formatExperience(experience) {
   return {
     ...experience,
     image_url: experience.image_path
-        ? getPublicUrl(STORAGE_BUCKETS.EXPERIENCES, experience.image_path)
-        : null,
+      ? getPublicUrl(STORAGE_BUCKETS.EXPERIENCES, experience.image_path)
+      : null,
   };
 }
 
@@ -46,12 +40,9 @@ function getSectionImagePaths(content) {
 
   return [
     ...new Set(
-        possiblePaths.filter(
-            (path) =>
-                typeof path === "string" &&
-                path.trim() !== "" &&
-                !path.startsWith("http")
-        )
+      possiblePaths.filter(
+        (path) => typeof path === "string" && path.trim() !== "" && !path.startsWith("http")
+      )
     ),
   ];
 }
@@ -59,29 +50,24 @@ function getSectionImagePaths(content) {
 function formatSection(section) {
   const content = normalizeSectionContent(section.content);
 
-  const imagePath =
-      content.image_path ||
-      content.image ||
-      content.image_url ||
-      content.url ||
-      null;
+  const imagePath = content.image_path || content.image || content.image_url || content.url || null;
 
   const imageUrl = imagePath
-      ? imagePath.startsWith("http")
-          ? imagePath
-          : getPublicUrl(STORAGE_BUCKETS.EXPERIENCES, imagePath)
-      : null;
+    ? imagePath.startsWith("http")
+      ? imagePath
+      : getPublicUrl(STORAGE_BUCKETS.EXPERIENCES, imagePath)
+    : null;
 
   return {
     ...section,
     content: {
       ...content,
       ...(imageUrl
-          ? {
+        ? {
             image_url: imageUrl,
             imageUrl,
           }
-          : {}),
+        : {}),
     },
   };
 }
@@ -91,10 +77,7 @@ async function deleteSectionImages(paths = []) {
 
   for (const path of uniquePaths) {
     await deleteFile(STORAGE_BUCKETS.EXPERIENCES, path).catch((error) => {
-      console.warn(
-          "Não foi possível eliminar uma imagem de secção:",
-          error
-      );
+      console.warn("Não foi possível eliminar uma imagem de secção:", error);
     });
   }
 }
@@ -106,11 +89,11 @@ async function deleteSectionImages(paths = []) {
 // Obter experiências publicadas
 export async function getPublishedExperiences(limit = 3) {
   const { data, error } = await supabase
-      .from("experiences")
-      .select("*")
-      .eq("status", "PUBLICADO")
-      .order("display_order", { ascending: true })
-      .limit(limit);
+    .from("experiences")
+    .select("*")
+    .eq("status", "PUBLICADO")
+    .order("display_order", { ascending: true })
+    .limit(limit);
 
   if (error) throw error;
 
@@ -120,11 +103,11 @@ export async function getPublishedExperiences(limit = 3) {
 // Consultar uma experiência pelo ID
 export async function getExperienceById(experienceId) {
   const { data, error } = await supabase
-      .from("experiences")
-      .select("*")
-      .eq("id", experienceId)
-      .eq("status", "PUBLICADO")
-      .maybeSingle();
+    .from("experiences")
+    .select("*")
+    .eq("id", experienceId)
+    .eq("status", "PUBLICADO")
+    .maybeSingle();
 
   if (error) throw error;
 
@@ -134,10 +117,10 @@ export async function getExperienceById(experienceId) {
 // Consultar secções de uma experiência pública
 export async function getExperienceSections(experienceId) {
   const { data, error } = await supabase
-      .from("experience_sections")
-      .select("*")
-      .eq("experience_id", experienceId)
-      .order("display_order", { ascending: true });
+    .from("experience_sections")
+    .select("*")
+    .eq("experience_id", experienceId)
+    .order("display_order", { ascending: true });
 
   if (error) throw error;
 
@@ -155,11 +138,11 @@ export async function getCMSExperiences(firebaseUid) {
   }
 
   const { data, error } = await supabase
-      .from("experiences")
-      .select("*")
-      .eq("firebase_uid", firebaseUid)
-      .order("display_order", { ascending: true })
-      .order("start_date", { ascending: false });
+    .from("experiences")
+    .select("*")
+    .eq("firebase_uid", firebaseUid)
+    .order("display_order", { ascending: true })
+    .order("start_date", { ascending: false });
 
   if (error) throw error;
 
@@ -167,11 +150,7 @@ export async function getCMSExperiences(firebaseUid) {
 }
 
 // Criar ou atualizar uma experiência
-export async function saveExperience({
-                                       experienceId = null,
-                                       firebaseUid,
-                                       experienceData,
-                                     }) {
+export async function saveExperience({ experienceId = null, firebaseUid, experienceData }) {
   if (!firebaseUid) {
     throw new Error("É necessário um utilizador autenticado.");
   }
@@ -191,22 +170,22 @@ export async function saveExperience({
   if (experienceId) {
     // Atualizar uma experiência existente
     result = await supabase
-        .from("experiences")
-        .update(dataToSave)
-        .eq("id", experienceId)
-        .eq("firebase_uid", firebaseUid)
-        .select()
-        .single();
+      .from("experiences")
+      .update(dataToSave)
+      .eq("id", experienceId)
+      .eq("firebase_uid", firebaseUid)
+      .select()
+      .single();
   } else {
     // Criar uma nova experiência como rascunho
     result = await supabase
-        .from("experiences")
-        .insert({
-          ...dataToSave,
-          status: "RASCUNHO",
-        })
-        .select()
-        .single();
+      .from("experiences")
+      .insert({
+        ...dataToSave,
+        status: "RASCUNHO",
+      })
+      .select()
+      .single();
   }
 
   if (result.error) throw result.error;
@@ -215,11 +194,7 @@ export async function saveExperience({
 }
 
 // Publicar ou retirar a publicação de uma experiência
-export async function updateExperienceStatus({
-                                               experienceId,
-                                               firebaseUid,
-                                               status,
-                                             }) {
+export async function updateExperienceStatus({ experienceId, firebaseUid, status }) {
   if (!firebaseUid) {
     throw new Error("É necessário um utilizador autenticado.");
   }
@@ -229,15 +204,15 @@ export async function updateExperienceStatus({
   }
 
   const { data, error } = await supabase
-      .from("experiences")
-      .update({
-        status,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", experienceId)
-      .eq("firebase_uid", firebaseUid)
-      .select("id")
-      .maybeSingle();
+    .from("experiences")
+    .update({
+      status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", experienceId)
+    .eq("firebase_uid", firebaseUid)
+    .select("id")
+    .maybeSingle();
 
   if (error) throw error;
 
@@ -249,28 +224,23 @@ export async function updateExperienceStatus({
 }
 
 // Eliminar uma experiência
-export async function deleteExperience({
-                                         experienceId,
-                                         firebaseUid,
-                                       }) {
+export async function deleteExperience({ experienceId, firebaseUid }) {
   if (!firebaseUid) {
     throw new Error("É necessário um utilizador autenticado.");
   }
 
   const { data, error } = await supabase
-      .from("experiences")
-      .delete()
-      .eq("id", experienceId)
-      .eq("firebase_uid", firebaseUid)
-      .select("id, image_path")
-      .maybeSingle();
+    .from("experiences")
+    .delete()
+    .eq("id", experienceId)
+    .eq("firebase_uid", firebaseUid)
+    .select("id, image_path")
+    .maybeSingle();
 
   if (error) throw error;
 
   if (!data) {
-    throw new Error(
-        "A experiência não foi encontrada ou não pode ser eliminada."
-    );
+    throw new Error("A experiência não foi encontrada ou não pode ser eliminada.");
   }
 
   return data;
@@ -281,20 +251,17 @@ export async function deleteExperience({
 // --------------------------------------------------
 
 // Consultar secções, confirmando a propriedade da experiência
-export async function getCMSExperienceSections(
-    experienceId,
-    firebaseUid
-) {
+export async function getCMSExperienceSections(experienceId, firebaseUid) {
   if (!firebaseUid) {
     throw new Error("É necessário um utilizador autenticado.");
   }
 
   const { data: ownedExperience, error: ownerError } = await supabase
-      .from("experiences")
-      .select("id")
-      .eq("id", experienceId)
-      .eq("firebase_uid", firebaseUid)
-      .single();
+    .from("experiences")
+    .select("id")
+    .eq("id", experienceId)
+    .eq("firebase_uid", firebaseUid)
+    .single();
 
   if (ownerError) throw ownerError;
 
@@ -303,10 +270,10 @@ export async function getCMSExperienceSections(
   }
 
   const { data, error } = await supabase
-      .from("experience_sections")
-      .select("*")
-      .eq("experience_id", experienceId)
-      .order("display_order", { ascending: true });
+    .from("experience_sections")
+    .select("*")
+    .eq("experience_id", experienceId)
+    .order("display_order", { ascending: true });
 
   if (error) throw error;
 
@@ -318,23 +285,23 @@ export async function getCMSExperienceSections(
 // --------------------------------------------------
 
 export async function saveExperienceSection({
-                                              sectionId = null,
-                                              experienceId,
-                                              firebaseUid,
-                                              sectionData,
-                                              sectionImageFile = null,
-                                            }) {
+  sectionId = null,
+  experienceId,
+  firebaseUid,
+  sectionData,
+  sectionImageFile = null,
+}) {
   if (!firebaseUid) {
     throw new Error("É necessário um utilizador autenticado.");
   }
 
   // Confirmar propriedade da experiência
   const { data: ownedExperience, error: ownerError } = await supabase
-      .from("experiences")
-      .select("id")
-      .eq("id", experienceId)
-      .eq("firebase_uid", firebaseUid)
-      .single();
+    .from("experiences")
+    .select("id")
+    .eq("id", experienceId)
+    .eq("firebase_uid", firebaseUid)
+    .single();
 
   if (ownerError) throw ownerError;
 
@@ -348,11 +315,11 @@ export async function saveExperienceSection({
   // Se estamos a editar, obter os dados atuais
   if (sectionId) {
     const { data, error } = await supabase
-        .from("experience_sections")
-        .select("*")
-        .eq("id", sectionId)
-        .eq("experience_id", experienceId)
-        .single();
+      .from("experience_sections")
+      .select("*")
+      .eq("id", sectionId)
+      .eq("experience_id", experienceId)
+      .single();
 
     if (error) throw error;
 
@@ -360,13 +327,9 @@ export async function saveExperienceSection({
     oldImagePaths = getSectionImagePaths(data.content);
   }
 
-  const oldContent = normalizeSectionContent(
-      existingSection?.content
-  );
+  const oldContent = normalizeSectionContent(existingSection?.content);
 
-  const newContent = normalizeSectionContent(
-      sectionData.content
-  );
+  const newContent = normalizeSectionContent(sectionData.content);
 
   // Preservar os dados anteriores
   const contentToSave = {
@@ -401,23 +364,22 @@ export async function saveExperienceSection({
         contentToSave.image_path = uploadedImagePath;
 
         if (sectionData.section_type === "text_image") {
-          contentToSave.image_alt =
-              newContent.image_alt || newContent.alt || "";
+          contentToSave.image_alt = newContent.image_alt || newContent.alt || "";
         } else {
           contentToSave.alt = newContent.alt || "";
         }
       }
 
       const { data, error } = await supabase
-          .from("experience_sections")
-          .update({
-            ...dataToSave,
-            content: contentToSave,
-          })
-          .eq("id", sectionId)
-          .eq("experience_id", experienceId)
-          .select()
-          .single();
+        .from("experience_sections")
+        .update({
+          ...dataToSave,
+          content: contentToSave,
+        })
+        .eq("id", sectionId)
+        .eq("experience_id", experienceId)
+        .select()
+        .single();
 
       if (error) throw error;
 
@@ -425,10 +387,10 @@ export async function saveExperienceSection({
     } else {
       // Criar primeiro a secção para obter o ID
       const { data, error } = await supabase
-          .from("experience_sections")
-          .insert(dataToSave)
-          .select()
-          .single();
+        .from("experience_sections")
+        .insert(dataToSave)
+        .select()
+        .single();
 
       if (error) throw error;
 
@@ -449,23 +411,21 @@ export async function saveExperienceSection({
         contentToSave.image_path = uploadedImagePath;
 
         if (sectionData.section_type === "text_image") {
-          contentToSave.image_alt =
-              newContent.image_alt || newContent.alt || "";
+          contentToSave.image_alt = newContent.image_alt || newContent.alt || "";
         } else {
           contentToSave.alt = newContent.alt || "";
         }
 
-        const { data: updatedSection, error: updateError } =
-            await supabase
-                .from("experience_sections")
-                .update({
-                  content: contentToSave,
-                  updated_at: new Date().toISOString(),
-                })
-                .eq("id", savedSection.id)
-                .eq("experience_id", experienceId)
-                .select()
-                .single();
+        const { data: updatedSection, error: updateError } = await supabase
+          .from("experience_sections")
+          .update({
+            content: contentToSave,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", savedSection.id)
+          .eq("experience_id", experienceId)
+          .select()
+          .single();
 
         if (updateError) throw updateError;
 
@@ -475,9 +435,7 @@ export async function saveExperienceSection({
 
     // Eliminar imagens antigas apenas depois de guardar a nova referência
     if (uploadedImagePath) {
-      const pathsToDelete = oldImagePaths.filter(
-          (path) => path !== uploadedImagePath
-      );
+      const pathsToDelete = oldImagePaths.filter((path) => path !== uploadedImagePath);
 
       await deleteSectionImages(pathsToDelete);
     }
@@ -486,30 +444,21 @@ export async function saveExperienceSection({
   } catch (error) {
     // Limpar imagem nova se a operação falhar
     if (uploadedImagePath) {
-      await deleteFile(
-          STORAGE_BUCKETS.EXPERIENCES,
-          uploadedImagePath
-      ).catch((cleanupError) => {
-        console.warn(
-            "Não foi possível limpar a nova imagem da secção:",
-            cleanupError
-        );
+      await deleteFile(STORAGE_BUCKETS.EXPERIENCES, uploadedImagePath).catch((cleanupError) => {
+        console.warn("Não foi possível limpar a nova imagem da secção:", cleanupError);
       });
     }
 
     // Se a criação falhou durante o upload, eliminar a linha criada
     if (createdSection && savedSection?.id) {
       await supabase
-          .from("experience_sections")
-          .delete()
-          .eq("id", savedSection.id)
-          .eq("experience_id", experienceId)
-          .catch((cleanupError) => {
-            console.warn(
-                "Não foi possível limpar a secção incompleta:",
-                cleanupError
-            );
-          });
+        .from("experience_sections")
+        .delete()
+        .eq("id", savedSection.id)
+        .eq("experience_id", experienceId)
+        .catch((cleanupError) => {
+          console.warn("Não foi possível limpar a secção incompleta:", cleanupError);
+        });
     }
 
     throw error;
@@ -520,21 +469,17 @@ export async function saveExperienceSection({
 // ELIMINAR UMA SECÇÃO
 // --------------------------------------------------
 
-export async function deleteExperienceSection({
-                                                sectionId,
-                                                experienceId,
-                                                firebaseUid,
-                                              }) {
+export async function deleteExperienceSection({ sectionId, experienceId, firebaseUid }) {
   if (!firebaseUid) {
     throw new Error("É necessário um utilizador autenticado.");
   }
 
   const { data: ownedExperience, error: ownerError } = await supabase
-      .from("experiences")
-      .select("id")
-      .eq("id", experienceId)
-      .eq("firebase_uid", firebaseUid)
-      .single();
+    .from("experiences")
+    .select("id")
+    .eq("id", experienceId)
+    .eq("firebase_uid", firebaseUid)
+    .single();
 
   if (ownerError) throw ownerError;
 
@@ -544,21 +489,21 @@ export async function deleteExperienceSection({
 
   // Obter imagens antes de eliminar a secção
   const { data: section, error: sectionError } = await supabase
-      .from("experience_sections")
-      .select("id, content")
-      .eq("id", sectionId)
-      .eq("experience_id", experienceId)
-      .single();
+    .from("experience_sections")
+    .select("id, content")
+    .eq("id", sectionId)
+    .eq("experience_id", experienceId)
+    .single();
 
   if (sectionError) throw sectionError;
 
   const imagePaths = getSectionImagePaths(section.content);
 
   const { error } = await supabase
-      .from("experience_sections")
-      .delete()
-      .eq("id", sectionId)
-      .eq("experience_id", experienceId);
+    .from("experience_sections")
+    .delete()
+    .eq("id", sectionId)
+    .eq("experience_id", experienceId);
 
   if (error) throw error;
 
@@ -571,12 +516,7 @@ export async function deleteExperienceSection({
 // REORDENAR SECÇÕES
 // --------------------------------------------------
 
-export async function moveExperienceSection({
-                                              sectionId,
-                                              experienceId,
-                                              firebaseUid,
-                                              direction,
-                                            }) {
+export async function moveExperienceSection({ sectionId, experienceId, firebaseUid, direction }) {
   if (!firebaseUid) {
     throw new Error("É necessário um utilizador autenticado.");
   }
@@ -586,11 +526,11 @@ export async function moveExperienceSection({
   }
 
   const { data: experience, error: ownerError } = await supabase
-      .from("experiences")
-      .select("id")
-      .eq("id", experienceId)
-      .eq("firebase_uid", firebaseUid)
-      .single();
+    .from("experiences")
+    .select("id")
+    .eq("id", experienceId)
+    .eq("firebase_uid", firebaseUid)
+    .single();
 
   if (ownerError) throw ownerError;
 
@@ -599,23 +539,20 @@ export async function moveExperienceSection({
   }
 
   const { data: sections, error } = await supabase
-      .from("experience_sections")
-      .select("id, display_order")
-      .eq("experience_id", experienceId)
-      .order("display_order", { ascending: true });
+    .from("experience_sections")
+    .select("id, display_order")
+    .eq("experience_id", experienceId)
+    .order("display_order", { ascending: true });
 
   if (error) throw error;
 
-  const currentIndex = sections.findIndex(
-      (section) => section.id === sectionId
-  );
+  const currentIndex = sections.findIndex((section) => section.id === sectionId);
 
   if (currentIndex === -1) {
     throw new Error("Secção não encontrada.");
   }
 
-  const targetIndex =
-      direction === "up" ? currentIndex - 1 : currentIndex + 1;
+  const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
 
   if (targetIndex < 0 || targetIndex >= sections.length) {
     return sections;
@@ -627,51 +564,48 @@ export async function moveExperienceSection({
   const currentOrder = current.display_order ?? currentIndex;
   const targetOrder = target.display_order ?? targetIndex;
 
-  const temporaryOrder =
-      Math.max(
-          ...sections.map((section) => section.display_order ?? 0)
-      ) + 1;
+  const temporaryOrder = Math.max(...sections.map((section) => section.display_order ?? 0)) + 1;
 
   // Libertar temporariamente a posição atual
   const { error: firstError } = await supabase
-      .from("experience_sections")
-      .update({ display_order: temporaryOrder })
-      .eq("id", current.id)
-      .eq("experience_id", experienceId);
+    .from("experience_sections")
+    .update({ display_order: temporaryOrder })
+    .eq("id", current.id)
+    .eq("experience_id", experienceId);
 
   if (firstError) throw firstError;
 
   try {
     // Colocar a secção vizinha na posição atual
     const { error: secondError } = await supabase
-        .from("experience_sections")
-        .update({ display_order: currentOrder })
-        .eq("id", target.id)
-        .eq("experience_id", experienceId);
+      .from("experience_sections")
+      .update({ display_order: currentOrder })
+      .eq("id", target.id)
+      .eq("experience_id", experienceId);
 
     if (secondError) throw secondError;
 
     // Colocar a secção original na posição vizinha
     const { error: thirdError } = await supabase
-        .from("experience_sections")
-        .update({ display_order: targetOrder })
-        .eq("id", current.id)
-        .eq("experience_id", experienceId);
+      .from("experience_sections")
+      .update({ display_order: targetOrder })
+      .eq("id", current.id)
+      .eq("experience_id", experienceId);
 
     if (thirdError) throw thirdError;
   } catch (moveError) {
     // Tentar repor a ordem original
     await supabase
-        .from("experience_sections")
-        .update({ display_order: currentOrder })
-        .eq("id", current.id)
-        .eq("experience_id", experienceId);
+      .from("experience_sections")
+      .update({ display_order: currentOrder })
+      .eq("id", current.id)
+      .eq("experience_id", experienceId);
 
     await supabase
-        .from("experience_sections")
-        .update({ display_order: targetOrder })
-        .eq("id", target.id)
-        .eq("experience_id", experienceId);
+      .from("experience_sections")
+      .update({ display_order: targetOrder })
+      .eq("id", target.id)
+      .eq("experience_id", experienceId);
 
     throw moveError;
   }

@@ -39,11 +39,12 @@ function Navbar({ user, isAuthorized, onLogout }) {
     setMobileMenuOpen(false);
   };
 
-  const navLinkClass = ({ isActive }) => isHomepage
-    ? `${homeStyles.homeNavLink} ${isActive ? homeStyles.homeNavLinkActive : ""}`
-    : `text-sm font-medium transition-colors duration-200 ${
-      isActive ? "text-[#879EB6]" : "text-gray-700 hover:text-[#879EB6]"
-    }`;
+  const navLinkClass = ({ isActive }) =>
+    isHomepage
+      ? `${homeStyles.homeNavLink} ${isActive ? homeStyles.homeNavLinkActive : ""}`
+      : `text-sm font-medium transition-colors duration-200 ${
+          isActive ? "text-[#879EB6]" : "text-gray-700 hover:text-[#879EB6]"
+        }`;
 
   const navigationLinks = (
     <>
@@ -62,26 +63,33 @@ function Navbar({ user, isAuthorized, onLogout }) {
   );
 
   return (
-    <header className={isHomepage ? homeStyles.homeNav : "sticky top-0 z-50 border-b border-gray-100 bg-white"}>
+    <header
+      className={
+        isHomepage ? homeStyles.homeNav : "sticky top-0 z-50 border-b border-gray-100 bg-white"
+      }
+    >
       <div className={isHomepage ? homeStyles.homeNavInner : "mx-auto max-w-7xl px-6"}>
         <div className="flex min-h-[76px] items-center justify-between">
           {/* LOGÓTIPO / NOME */}
           <Link
             to="/"
             onClick={closeMenus}
-            className={isHomepage ? homeStyles.homeBrand : "text-xl md:text-2xl font-bold tracking-tight text-black"}
+            className={
+              isHomepage
+                ? homeStyles.homeBrand
+                : "text-xl md:text-2xl font-bold tracking-tight text-black"
+            }
           >
-            <img
-                src={logotipo}
-                alt="Logótipo Career Hub"
-                className={styles.brandLogo}
-            />
+            <img src={logotipo} alt="Logótipo Career Hub" className={styles.brandLogo} />
             MariaLeonorFrias
           </Link>
 
           {/* NAVEGAÇÃO DESKTOP + PERFIL */}
           <div className={isHomepage ? homeStyles.homeNavTools : "flex items-center gap-8"}>
-            <nav aria-label="Navegação principal" className={isHomepage ? homeStyles.homeNavLinks : "hidden md:flex items-center gap-8"}>
+            <nav
+              aria-label="Navegação principal"
+              className={isHomepage ? homeStyles.homeNavLinks : "hidden md:flex items-center gap-8"}
+            >
               {navigationLinks}
             </nav>
 
@@ -169,7 +177,9 @@ function Navbar({ user, isAuthorized, onLogout }) {
               onClick={() => setMobileMenuOpen((open) => !open)}
               aria-label={mobileMenuOpen ? "Fechar navegação" : "Abrir navegação"}
               aria-expanded={mobileMenuOpen}
-              className={isHomepage ? homeStyles.homeMenuButton : "text-2xl text-gray-800 md:hidden"}
+              className={
+                isHomepage ? homeStyles.homeMenuButton : "text-2xl text-gray-800 md:hidden"
+              }
             >
               <i className={`fas ${mobileMenuOpen ? "fa-times" : "fa-bars"}`} />
             </button>
@@ -180,7 +190,11 @@ function Navbar({ user, isAuthorized, onLogout }) {
         {mobileMenuOpen && (
           <nav
             aria-label="Navegação mobile"
-            className={isHomepage ? homeStyles.homeMobileNav : "flex flex-col gap-5 border-t border-gray-100 py-5 md:hidden"}
+            className={
+              isHomepage
+                ? homeStyles.homeMobileNav
+                : "flex flex-col gap-5 border-t border-gray-100 py-5 md:hidden"
+            }
           >
             {navigationLinks}
           </nav>
