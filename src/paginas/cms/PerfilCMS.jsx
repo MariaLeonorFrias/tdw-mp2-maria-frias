@@ -1,596 +1,538 @@
-import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-
-import { auth } from "../../firebase/Firebaseconfig";
-import { supabase } from "../../supabase/supabaseService";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
-  uploadFile,
-  deleteFile,
-  getSignedUrl,
-  STORAGE_BUCKETS,
-} from "../../supabase/storageService";
-
-const emptyForm = {
-  full_name: "",
-  professional_title: "",
-  biography: "",
-  location: "",
-  email: "",
-  profile_image: "",
-  cv_url: "",
-};
+  getUserLibrary,
+  saveBookToLibrary,
+  updateBookCollections,
+  removeBookFromLibrary,
+  searchBooks,
+  getBookById,
+} from "../../supabase/services/livrosService";
 
 function PerfilCMS() {
-  const [formData, setFormData] = useState(emptyForm);
+  const [activeSection, setActiveSection] = useState("todos");
 
+  // Biblioteca
+  const [libraryItems, setLibraryItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [savingItemId, setSavingItemId] = useState(null);
 
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  // Pesquisa bibliográfica
+  const [referenceQuery, setReferenceQuery] = useState("");
+  const [referenceResults, setReferenceResults] = useState([]);
+  const [searchingReferences, setSearchingReferences] = useState(false);
+  const [referenceError, setReferenceError] = useState("");
+  const [selectedReference, setSelectedReference] = useState(null);
+  const [loadingReferenceDetails, setLoadingReferenceDetails] = useState(false);
+  const [savingReference, setSavingReference] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
 
-  const [firebaseUid, setFirebaseUid] = useState(null);
-
-  // Ficheiros selecionados
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [selectedCV, setSelectedCV] = useState(null);
-
-  // URLs temporárias para apresentação
-  const [storedImageUrl, setStoredImageUrl] = useState("");
-  const [imagePreviewUrl, setImagePreviewUrl] = useState("");
-  const [cvPreviewUrl, setCvPreviewUrl] = useState("");
-
-  // Pré-visualização da imagem selecionada
-  useEffect(() => {
-    if (!selectedImage) {
-      setImagePreviewUrl("");
-      return;
-    }
-
-    const url = URL.createObjectURL(selectedImage);
-    setImagePreviewUrl(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [selectedImage]);
-
-  // Carregar perfil
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setLoading(true);
-      setErrorMessage("");
-      setSuccessMessage("");
-
-      if (!user) {
-        setFirebaseUid(null);
-        setFormData(emptyForm);
-        setStoredImageUrl("");
-        setCvPreviewUrl("");
-        setSelectedImage(null);
-        setSelectedCV(null);
-        setLoading(false);
-
-        setErrorMessage("Inicia sessão para consultar e gerir o teu perfil.");
-
-        return;
-      }
-
-      setFirebaseUid(user.uid);
-
-      try {
-        const { data, error } = await supabase
-          .from("profiles")
-          .select(
-            `
-                        id,
-                        full_name,
-                        professional_title,
-                        biography,
-                        location,
-                        email,
-                        profile_image,
-                        cv_url
-                    `
-          )
-          .eq("firebase_uid", user.uid)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (data) {
-          setFormData({
-            full_name: data.full_name || "",
-            professional_title: data.professional_title || "",
-            biography: data.biography || "",
-            location: data.location || "",
-            email: data.email || "",
-            profile_image: data.profile_image || "",
-            cv_url: data.cv_url || "",
-          });
-
-          // Gerar URL temporária da fotografia privada
-          if (data.profile_image) {
-            const imageUrl = await getSignedUrl(STORAGE_BUCKETS.PROFILE, data.profile_image);
-
-            setStoredImageUrl(imageUrl);
-          } else {
-            setStoredImageUrl("");
-          }
-
-          // Gerar URL temporária do CV
-          if (data.cv_url) {
-            const cvUrl = await getSignedUrl(STORAGE_BUCKETS.PROFILE, data.cv_url);
-
-            setCvPreviewUrl(cvUrl);
-          } else {
-            setCvPreviewUrl("");
-          }
-        } else {
-          setFormData(emptyForm);
-          setStoredImageUrl("");
-          setCvPreviewUrl("");
-        }
-
-        setSelectedImage(null);
-        setSelectedCV(null);
-      } catch (error) {
-        console.error("Erro ao carregar perfil:", error);
-
-        setErrorMessage("Não foi possível carregar os dados do perfil.");
-      } finally {
-        setLoading(false);
-      }
-    });
-
-    return unsubscribe;
-  }, []);
-
-  // Alterações dos campos de texto
-  function handleChange(event) {
-    const { name, value } = event.target;
-
-    setFormData((current) => ({
-      ...current,
-      [name]: value,
-    }));
-
-    setErrorMessage("");
-    setSuccessMessage("");
-  }
-
-  // Selecionar fotografia
-  function handleImageChange(event) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setErrorMessage("Seleciona uma imagem JPG, PNG ou WebP.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage("A imagem não pode exceder 5 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    setSelectedImage(file);
-    setErrorMessage("");
-    setSuccessMessage("");
-  }
-
-  // Selecionar CV
-  function handleCVChange(event) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (file.type !== "application/pdf") {
-      setErrorMessage("O currículo deve estar em formato PDF.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      setErrorMessage("O CV não pode exceder 10 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    setSelectedCV(file);
-    setErrorMessage("");
-    setSuccessMessage("");
-  }
-
-  // Guardar perfil e ficheiros
-  async function handleSubmit(event) {
-    event.preventDefault();
-
-    setErrorMessage("");
-    setSuccessMessage("");
-
-    const user = auth.currentUser;
-
-    if (!user || user.uid !== firebaseUid) {
-      setErrorMessage("Inicia sessão para guardar as alterações.");
-      return;
-    }
-
-    setSaving(true);
-
-    const uploadedFiles = [];
+  // Carregar biblioteca pessoal
+  const loadLibrary = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
     try {
-      // Consultar perfil existente
-      const { data: existingProfile, error: lookupError } = await supabase
-        .from("profiles")
-        .select("id, profile_image, cv_url")
-        .eq("firebase_uid", user.uid)
-        .maybeSingle();
-
-      if (lookupError) throw lookupError;
-
-      let newProfileImage = existingProfile?.profile_image || "";
-      let newCV = existingProfile?.cv_url || "";
-
-      // Upload da fotografia
-      if (selectedImage) {
-        newProfileImage = await uploadFile({
-          bucket: STORAGE_BUCKETS.PROFILE,
-          file: selectedImage,
-          firebaseUid: user.uid,
-          folder: "profile",
-          allowedTypes: ["image/jpeg", "image/png", "image/webp"],
-          maxSizeMB: 5,
-        });
-
-        uploadedFiles.push({
-          bucket: STORAGE_BUCKETS.PROFILE,
-          path: newProfileImage,
-        });
-      }
-
-      // Upload do CV
-      if (selectedCV) {
-        newCV = await uploadFile({
-          bucket: STORAGE_BUCKETS.PROFILE,
-          file: selectedCV,
-          firebaseUid: user.uid,
-          folder: "documents",
-          allowedTypes: ["application/pdf"],
-          maxSizeMB: 10,
-        });
-
-        uploadedFiles.push({
-          bucket: STORAGE_BUCKETS.PROFILE,
-          path: newCV,
-        });
-      }
-
-      // Preparar dados para a tabela
-      const profileData = {
-        ...formData,
-        profile_image: newProfileImage || null,
-        cv_url: newCV || null,
-        firebase_uid: user.uid,
-        updated_at: new Date().toISOString(),
-      };
-
-      // Atualizar ou criar perfil
-      const result = existingProfile
-        ? await supabase
-            .from("profiles")
-            .update(profileData)
-            .eq("id", existingProfile.id)
-            .select("id")
-            .single()
-        : await supabase
-            .from("profiles")
-            .insert({
-              ...profileData,
-              status: "RASCUNHO",
-            })
-            .select("id")
-            .single();
-
-      if (result.error) throw result.error;
-
-      // Atualizar estado local
-      setFormData((current) => ({
-        ...current,
-        profile_image: newProfileImage,
-        cv_url: newCV,
-      }));
-
-      // Gerar novas URLs temporárias
-      if (newProfileImage) {
-        const url = await getSignedUrl(STORAGE_BUCKETS.PROFILE, newProfileImage);
-
-        setStoredImageUrl(url);
-      }
-
-      if (newCV) {
-        const url = await getSignedUrl(STORAGE_BUCKETS.PROFILE, newCV);
-
-        setCvPreviewUrl(url);
-      }
-
-      setSelectedImage(null);
-      setSelectedCV(null);
-
-      // Eliminar ficheiros anteriores apenas depois
-      // de a atualização da base de dados ter sucesso
-      if (existingProfile?.profile_image && existingProfile.profile_image !== newProfileImage) {
-        await deleteFile(STORAGE_BUCKETS.PROFILE, existingProfile.profile_image).catch((error) =>
-          console.warn("Não foi possível eliminar a imagem anterior:", error)
-        );
-      }
-
-      if (existingProfile?.cv_url && existingProfile.cv_url !== newCV) {
-        await deleteFile(STORAGE_BUCKETS.PROFILE, existingProfile.cv_url).catch((error) =>
-          console.warn("Não foi possível eliminar o CV anterior:", error)
-        );
-      }
-
-      setSuccessMessage("Perfil e ficheiros guardados com sucesso.");
-    } catch (error) {
-      console.error("Erro ao guardar perfil:", error);
-
-      // Limpar uploads novos se a gravação falhar
-      await Promise.all(
-        uploadedFiles.map(({ bucket, path }) =>
-          deleteFile(bucket, path).catch((cleanupError) =>
-            console.warn("Erro na limpeza do ficheiro:", cleanupError)
-          )
-        )
-      );
-
-      setErrorMessage("Não foi possível guardar as alterações. Tenta novamente.");
+      const items = await getUserLibrary();
+      setLibraryItems(items);
+    } catch (err) {
+      setError(err.message || "Não foi possível carregar a biblioteca.");
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
-  }
+  }, []);
 
-  const inputClass =
-    "mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-gray-600 focus:ring-2 focus:ring-gray-200";
+  useEffect(() => {
+    loadLibrary();
+  }, [loadLibrary]);
 
-  const displayedImage = imagePreviewUrl || storedImageUrl;
+  // Aplicar filtro selecionado
+  const visibleItems = useMemo(() => {
+    if (activeSection === "favoritos") {
+      return libraryItems.filter((item) => item.is_favorite);
+    }
+
+    if (activeSection === "bibliografia") {
+      return libraryItems.filter((item) => item.is_bibliography);
+    }
+
+    return libraryItems;
+  }, [libraryItems, activeSection]);
+
+  // Pesquisar referências
+  const handleSearchReference = async (event) => {
+    event.preventDefault();
+
+    const query = referenceQuery.trim();
+
+    if (!query) {
+      setReferenceError("Introduz um título, ISBN ou link.");
+      return;
+    }
+
+    setSearchingReferences(true);
+    setReferenceError("");
+    setReferenceResults([]);
+    setSelectedReference(null);
+    setSaveMessage("");
+
+    try {
+      const googleBooksId = query.match(/[?&]id=([^&]+)/)?.[1];
+
+      if (
+        googleBooksId &&
+        (query.includes("books.google.") || query.includes("google.com/books"))
+      ) {
+        const book = await getBookById(decodeURIComponent(googleBooksId));
+
+        setReferenceResults([book]);
+      } else {
+        const cleanISBN = query.replace(/[-\s]/g, "");
+
+        const searchQuery = /^\d{10}(\d{3})?$/.test(cleanISBN) ? `isbn:${cleanISBN}` : query;
+
+        const result = await searchBooks({
+          query: searchQuery,
+          maxResults: 8,
+          orderBy: "relevance",
+        });
+
+        setReferenceResults(result.books || []);
+
+        if (!result.books?.length) {
+          setReferenceError("Não foram encontradas referências. Experimenta outro título ou ISBN.");
+        }
+      }
+    } catch (err) {
+      setReferenceError(err.message || "Não foi possível pesquisar esta referência.");
+    } finally {
+      setSearchingReferences(false);
+    }
+  };
+
+  // Consultar detalhes
+  const handleSelectReference = async (book) => {
+    setLoadingReferenceDetails(true);
+    setReferenceError("");
+    setSelectedReference(null);
+
+    try {
+      const details = await getBookById(book.id);
+      setSelectedReference(details);
+    } catch (err) {
+      setReferenceError(err.message || "Não foi possível carregar os detalhes.");
+    } finally {
+      setLoadingReferenceDetails(false);
+    }
+  };
+
+  // Guardar na Bibliografia útil
+  const handleSaveReference = async () => {
+    if (!selectedReference) return;
+
+    setSavingReference(true);
+    setReferenceError("");
+    setSaveMessage("");
+
+    try {
+      await saveBookToLibrary(selectedReference, {
+        isBibliography: true,
+      });
+
+      await loadLibrary();
+
+      setSaveMessage("Referência adicionada à tua bibliografia.");
+      setSelectedReference(null);
+      setReferenceResults([]);
+      setReferenceQuery("");
+    } catch (err) {
+      setReferenceError(err.message || "Não foi possível guardar a referência.");
+    } finally {
+      setSavingReference(false);
+    }
+  };
+
+  // Alternar pertença às coleções
+  const handleToggleCollection = async (item, collection) => {
+    setSavingItemId(item.id);
+    setError("");
+
+    try {
+      const updatedCollections =
+        collection === "favorite"
+          ? { isFavorite: !item.is_favorite }
+          : { isBibliography: !item.is_bibliography };
+
+      await updateBookCollections(item.id, updatedCollections);
+
+      await loadLibrary();
+    } catch (err) {
+      setError(err.message || "Não foi possível atualizar o livro.");
+    } finally {
+      setSavingItemId(null);
+    }
+  };
+
+  // Eliminar definitivamente
+  const handleDeleteItem = async (item) => {
+    const confirmed = window.confirm(
+      `Queres eliminar "${item.title}" da tua biblioteca? Esta ação é definitiva.`
+    );
+
+    if (!confirmed) return;
+
+    setSavingItemId(item.id);
+    setError("");
+
+    try {
+      await removeBookFromLibrary(item.id);
+
+      setLibraryItems((current) => current.filter((libraryItem) => libraryItem.id !== item.id));
+    } catch (err) {
+      setError(err.message || "Não foi possível eliminar o registo.");
+    } finally {
+      setSavingItemId(null);
+    }
+  };
+
+  const navigationItems = [
+    { id: "todos", label: "Todos" },
+    { id: "favoritos", label: "Favoritos" },
+    { id: "bibliografia", label: "Bibliografia útil" },
+  ];
 
   return (
-    <section className="mx-auto max-w-3xl">
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Gestão do perfil</h1>
+    <div className="space-y-10">
+      {/* Cabeçalho */}
+      <header>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">A minha biblioteca</h1>
 
-        <p className="mt-2 text-sm leading-6 text-gray-500">
-          Gere os dados profissionais e de contacto apresentados no teu portefólio.
+        <p className="text-sm text-gray-400 mt-2">
+          Os livros e referências que guardaste para a tua aprendizagem.
         </p>
       </header>
 
-      {loading ? (
-        <p
-          className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500"
-          role="status"
-        >
-          A carregar os dados do perfil...
+      {/* Navegação */}
+      <nav className="flex gap-8 border-b border-gray-200 overflow-x-auto">
+        {navigationItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setActiveSection(item.id)}
+            className={`pb-4 text-sm whitespace-nowrap transition-colors ${
+              activeSection === item.id
+                ? "border-b-2 border-black text-black font-medium"
+                : "text-gray-400 hover:text-black"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      {error && (
+        <p className="text-sm text-red-600" role="alert">
+          {error}
         </p>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Fotografia e CV */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-900">Imagem e currículo</h2>
+      )}
 
-            {/* Fotografia */}
-            <div className="mt-5">
-              <label className="text-sm font-medium text-gray-700">Fotografia de perfil</label>
+      {/* TODOS / FAVORITOS / BIBLIOGRAFIA */}
+      <section className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold">
+              {activeSection === "todos"
+                ? "Todos os itens"
+                : activeSection === "favoritos"
+                  ? "Os meus favoritos"
+                  : "Bibliografia útil"}
+            </h2>
+          </div>
 
-              <div className="mt-3 flex items-center gap-5">
-                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
-                  {displayedImage ? (
+          {activeSection === "bibliografia" && (
+            <button
+              type="button"
+              onClick={() => {
+                setReferenceError("");
+                setReferenceResults([]);
+                setSelectedReference(null);
+                document.getElementById("reference-search")?.focus();
+              }}
+              className="text-sm font-medium underline underline-offset-4 hover:text-gray-500"
+            >
+              Adicionar referência
+            </button>
+          )}
+        </div>
+
+        {loading ? (
+          <div className="py-16 text-center">
+            <p className="text-sm text-gray-500">A carregar biblioteca...</p>
+          </div>
+        ) : visibleItems.length === 0 ? (
+          <div className="py-20 text-center border border-dashed border-gray-200 rounded-xl">
+            <div className="text-3xl text-gray-300 mb-4">
+              {activeSection === "favoritos" ? "♡" : "▤"}
+            </div>
+
+            <h3 className="font-medium">
+              {activeSection === "todos"
+                ? "A tua biblioteca está vazia"
+                : activeSection === "favoritos"
+                  ? "Ainda não tens favoritos"
+                  : "Ainda não tens referências guardadas"}
+            </h3>
+
+            <p className="text-sm text-gray-400 mt-2">
+              {activeSection === "favoritos"
+                ? "Explora o Learning Hub e guarda os livros que te interessam."
+                : activeSection === "bibliografia"
+                  ? "Pesquisa e adiciona referências importantes para a tua formação."
+                  : "Os livros e referências que guardares aparecerão aqui."}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
+            {visibleItems.map((item) => (
+              <article key={item.id} className="group min-w-0">
+                <div className="relative bg-gray-100 rounded-xl overflow-hidden aspect-[3/4] flex items-center justify-center">
+                  {item.thumbnail ? (
                     <img
-                      src={displayedImage}
-                      alt="Pré-visualização do perfil"
-                      className="h-full w-full object-cover"
+                      src={item.thumbnail}
+                      alt={`Capa de ${item.title}`}
+                      loading="lazy"
+                      className="w-full h-full object-contain"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-gray-400">
-                      Sem imagem
-                    </div>
+                    <span className="text-gray-400 text-sm">Sem capa disponível</span>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteItem(item)}
+                    disabled={savingItemId === item.id}
+                    aria-label={`Eliminar ${item.title}`}
+                    title="Eliminar da biblioteca"
+                    className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-gray-500 flex items-center justify-center shadow-sm hover:text-red-500 transition-colors disabled:opacity-50"
+                  >
+                    {savingItemId === item.id ? "..." : "×"}
+                  </button>
                 </div>
 
-                <div className="flex-1">
-                  <input
-                    id="profile_image"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleImageChange}
-                    className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
-                  />
+                <h3 className="font-medium text-sm leading-snug line-clamp-2 mt-4">{item.title}</h3>
 
-                  <p className="mt-2 text-xs text-gray-500">JPG, PNG ou WebP. Máximo 5 MB.</p>
-
-                  {selectedImage && (
-                    <p className="mt-2 text-xs text-green-700">
-                      Nova imagem selecionada: {selectedImage.name}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* CV */}
-            <div className="mt-6 border-t border-gray-100 pt-5">
-              <label htmlFor="cv_file" className="text-sm font-medium text-gray-700">
-                Curriculum Vitae
-              </label>
-
-              {formData.cv_url && (
-                <div className="mt-3 flex items-center gap-3 rounded-md border border-gray-200 bg-gray-50 p-3">
-                  <span className="text-xl">📄</span>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-800">CV guardado</p>
-
-                    <p className="truncate text-xs text-gray-500">
-                      {formData.cv_url.split("/").pop()}
-                    </p>
-                  </div>
-
-                  {cvPreviewUrl && (
-                    <a
-                      href={cvPreviewUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-medium text-blue-600 hover:underline"
-                    >
-                      Consultar
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <input
-                id="cv_file"
-                type="file"
-                accept="application/pdf,.pdf"
-                onChange={handleCVChange}
-                className="mt-3 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
-              />
-
-              <p className="mt-2 text-xs text-gray-500">Documento PDF. Máximo 10 MB.</p>
-
-              {selectedCV && (
-                <p className="mt-2 text-xs text-green-700">
-                  Novo CV selecionado: {selectedCV.name}
+                <p className="text-xs text-gray-500 mt-1 line-clamp-1">
+                  {item.authors?.join(", ") || "Autor desconhecido"}
                 </p>
-              )}
-            </div>
-          </section>
 
-          {/* Informação profissional */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-900">Informação profissional</h2>
+                <p className="text-xs text-gray-400 mt-2">
+                  {item.published_date || "Data não disponível"}
+                </p>
 
-            <div className="mt-5 space-y-5">
-              <div>
-                <label htmlFor="full_name" className="text-sm font-medium text-gray-700">
-                  Nome completo
-                </label>
+                {/* Coleções */}
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {item.is_favorite && (
+                    <span className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-600">
+                      ♥ Favorito
+                    </span>
+                  )}
 
-                <input
-                  id="full_name"
-                  name="full_name"
-                  type="text"
-                  autoComplete="name"
-                  value={formData.full_name}
-                  onChange={handleChange}
-                  className={inputClass}
-                />
-              </div>
+                  {item.is_bibliography && (
+                    <span className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-600">
+                      Bibliografia
+                    </span>
+                  )}
+                </div>
 
-              <div>
-                <label htmlFor="professional_title" className="text-sm font-medium text-gray-700">
-                  Título profissional
-                </label>
+                {/* Gestão das coleções */}
+                <div className="flex flex-col gap-1 mt-3">
+                  <button
+                    type="button"
+                    disabled={savingItemId === item.id}
+                    onClick={() => handleToggleCollection(item, "favorite")}
+                    className="text-xs text-left text-gray-500 hover:text-black disabled:opacity-50"
+                  >
+                    {item.is_favorite ? "− Retirar dos favoritos" : "+ Adicionar aos favoritos"}
+                  </button>
 
-                <input
-                  id="professional_title"
-                  name="professional_title"
-                  type="text"
-                  value={formData.professional_title}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Ex.: Designer de comunicação"
-                />
-              </div>
+                  <button
+                    type="button"
+                    disabled={savingItemId === item.id}
+                    onClick={() => handleToggleCollection(item, "bibliography")}
+                    className="text-xs text-left text-gray-500 hover:text-black disabled:opacity-50"
+                  >
+                    {item.is_bibliography
+                      ? "− Retirar da bibliografia"
+                      : "+ Adicionar à bibliografia"}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
-              <div>
-                <label htmlFor="biography" className="text-sm font-medium text-gray-700">
-                  Biografia
-                </label>
+      {/* PESQUISA DE REFERÊNCIAS */}
+      {activeSection === "bibliografia" && (
+        <section className="border-t border-gray-200 pt-8 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold">Adicionar referência</h2>
 
-                <textarea
-                  id="biography"
-                  name="biography"
-                  rows={6}
-                  value={formData.biography}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Escreve uma breve apresentação profissional."
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Contacto */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-900">Contacto</h2>
-
-            <div className="mt-5 space-y-5">
-              <div>
-                <label htmlFor="location" className="text-sm font-medium text-gray-700">
-                  Localização
-                </label>
-
-                <input
-                  id="location"
-                  name="location"
-                  type="text"
-                  autoComplete="address-level2"
-                  value={formData.location}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Ex.: Lisboa, Portugal"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                  Email de contacto
-                </label>
-
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className={inputClass}
-                  placeholder="nome@exemplo.pt"
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Mensagens */}
-          {errorMessage && (
-            <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-              {errorMessage}
+            <p className="text-sm text-gray-400 mt-2">
+              Pesquisa livros e referências para guardar na tua biblioteca.
             </p>
-          )}
+          </div>
 
-          {successMessage && (
-            <p className="rounded-md bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
-              {successMessage}
-            </p>
-          )}
+          <form
+            onSubmit={handleSearchReference}
+            className="flex flex-col sm:flex-row gap-3 max-w-2xl"
+          >
+            <input
+              id="reference-search"
+              type="text"
+              value={referenceQuery}
+              onChange={(event) => setReferenceQuery(event.target.value)}
+              placeholder="Título, ISBN ou link..."
+              className="flex-1 min-w-0 border border-gray-200 rounded-lg px-4 py-3 text-sm outline-none focus:border-gray-400"
+            />
 
-          {/* Guardar */}
-          <div className="flex justify-end">
             <button
               type="submit"
-              disabled={saving || !firebaseUid}
-              className="rounded-md bg-gray-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={searchingReferences}
+              className="px-6 py-3 bg-black text-white rounded-lg text-sm hover:bg-gray-800 transition-colors disabled:opacity-50"
             >
-              {saving ? "A guardar..." : "Guardar alterações"}
+              {searchingReferences ? "A pesquisar..." : "Pesquisar"}
             </button>
-          </div>
-        </form>
+          </form>
+
+          <p className="text-xs text-gray-400">Pesquisa através da Google Books.</p>
+
+          {referenceError && (
+            <p className="text-sm text-red-600" role="alert">
+              {referenceError}
+            </p>
+          )}
+
+          {saveMessage && (
+            <p className="text-sm text-green-700" role="status">
+              {saveMessage}
+            </p>
+          )}
+
+          {/* Resultados */}
+          {referenceResults.length > 0 && !selectedReference && (
+            <div className="space-y-5 max-w-3xl">
+              <h3 className="font-medium">Resultados da pesquisa</h3>
+
+              {referenceResults.map((book) => (
+                <article key={book.id} className="flex gap-4 p-4 border border-gray-200 rounded-xl">
+                  <div className="w-16 h-24 shrink-0 bg-gray-100 rounded overflow-hidden flex items-center justify-center">
+                    {book.thumbnail && (
+                      <img
+                        src={book.thumbnail}
+                        alt={`Capa de ${book.title}`}
+                        className="w-full h-full object-contain"
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium text-sm">{book.title}</h4>
+
+                    <p className="text-xs text-gray-500 mt-1">
+                      {book.authors?.join(", ") || "Autor desconhecido"}
+                    </p>
+
+                    <p className="text-xs text-gray-400 mt-1">
+                      {book.publishedDate || "Data não disponível"}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectReference(book)}
+                      disabled={loadingReferenceDetails}
+                      className="mt-3 text-sm font-medium underline underline-offset-4 hover:text-gray-500 disabled:opacity-50"
+                    >
+                      Consultar referência
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {loadingReferenceDetails && (
+            <p className="text-sm text-gray-500">A carregar dados da referência...</p>
+          )}
+
+          {/* Pré-visualização e confirmação */}
+          {selectedReference && (
+            <div className="max-w-2xl border border-gray-200 rounded-xl p-6 space-y-5">
+              <div className="flex justify-between items-center">
+                <h3 className="font-semibold">Confirmar referência</h3>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedReference(null)}
+                  className="text-sm text-gray-500 hover:text-black"
+                >
+                  Voltar
+                </button>
+              </div>
+
+              <div className="flex gap-5">
+                {selectedReference.thumbnail && (
+                  <img
+                    src={selectedReference.thumbnail}
+                    alt={`Capa de ${selectedReference.title}`}
+                    className="w-24 h-36 object-contain bg-gray-100 rounded"
+                  />
+                )}
+
+                <div className="space-y-2 min-w-0">
+                  <h4 className="font-semibold">{selectedReference.title}</h4>
+
+                  {selectedReference.subtitle && (
+                    <p className="text-sm text-gray-600">{selectedReference.subtitle}</p>
+                  )}
+
+                  <p className="text-sm text-gray-500">
+                    {selectedReference.authors?.join(", ") || "Autor desconhecido"}
+                  </p>
+
+                  <p className="text-xs text-gray-400">
+                    {selectedReference.publisher}
+                    {selectedReference.publishedDate ? ` · ${selectedReference.publishedDate}` : ""}
+                  </p>
+
+                  {selectedReference.isbn && (
+                    <p className="text-xs text-gray-400">ISBN: {selectedReference.isbn}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <h5 className="text-sm font-medium mb-2">Descrição</h5>
+
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  {selectedReference.description}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSaveReference}
+                disabled={savingReference}
+                className="w-full sm:w-auto px-6 py-3 bg-black text-white rounded-lg text-sm hover:bg-gray-800 transition-colors disabled:opacity-50"
+              >
+                {savingReference ? "A guardar..." : "Guardar na bibliografia"}
+              </button>
+            </div>
+          )}
+        </section>
       )}
-    </section>
+    </div>
   );
 }
 

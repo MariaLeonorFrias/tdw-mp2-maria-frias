@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import homeStyles from "./Homepage.module.css";
+import logotipo from "../images/logotipo.png";
+import styles from "./cms_css/CMSNavbar.module.css";
 
 function Navbar({ user, isAuthorized, onLogout }) {
+  const isHomepage = useLocation().pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
@@ -36,9 +40,11 @@ function Navbar({ user, isAuthorized, onLogout }) {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors duration-200 ${
-      isActive ? "text-[#879EB6]" : "text-gray-700 hover:text-[#879EB6]"
-    }`;
+    isHomepage
+      ? `${homeStyles.homeNavLink} ${isActive ? homeStyles.homeNavLinkActive : ""}`
+      : `text-sm font-medium transition-colors duration-200 ${
+          isActive ? "text-[#879EB6]" : "text-gray-700 hover:text-[#879EB6]"
+        }`;
 
   const navigationLinks = (
     <>
@@ -57,21 +63,33 @@ function Navbar({ user, isAuthorized, onLogout }) {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white">
-      <div className="mx-auto max-w-7xl px-6">
+    <header
+      className={
+        isHomepage ? homeStyles.homeNav : "sticky top-0 z-50 border-b border-gray-100 bg-white"
+      }
+    >
+      <div className={isHomepage ? homeStyles.homeNavInner : "mx-auto max-w-7xl px-6"}>
         <div className="flex min-h-[76px] items-center justify-between">
           {/* LOGÓTIPO / NOME */}
           <Link
             to="/"
             onClick={closeMenus}
-            className="text-xl md:text-2xl font-bold tracking-tight text-black"
+            className={
+              isHomepage
+                ? homeStyles.homeBrand
+                : "text-xl md:text-2xl font-bold tracking-tight text-black"
+            }
           >
+            <img src={logotipo} alt="Logótipo Career Hub" className={styles.brandLogo} />
             MariaLeonorFrias
           </Link>
 
           {/* NAVEGAÇÃO DESKTOP + PERFIL */}
-          <div className="flex items-center gap-8">
-            <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-8">
+          <div className={isHomepage ? homeStyles.homeNavTools : "flex items-center gap-8"}>
+            <nav
+              aria-label="Navegação principal"
+              className={isHomepage ? homeStyles.homeNavLinks : "hidden md:flex items-center gap-8"}
+            >
               {navigationLinks}
             </nav>
 
@@ -83,7 +101,7 @@ function Navbar({ user, isAuthorized, onLogout }) {
                 aria-label="Abrir menu de perfil"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition hover:border-[#879EB6] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#879EB6]"
+                className={`${isHomepage ? homeStyles.homeProfileButton : ""} flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition hover:border-[#879EB6] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#879EB6]`}
               >
                 <svg
                   aria-hidden="true"
@@ -159,7 +177,9 @@ function Navbar({ user, isAuthorized, onLogout }) {
               onClick={() => setMobileMenuOpen((open) => !open)}
               aria-label={mobileMenuOpen ? "Fechar navegação" : "Abrir navegação"}
               aria-expanded={mobileMenuOpen}
-              className="text-2xl text-gray-800 md:hidden"
+              className={
+                isHomepage ? homeStyles.homeMenuButton : "text-2xl text-gray-800 md:hidden"
+              }
             >
               <i className={`fas ${mobileMenuOpen ? "fa-times" : "fa-bars"}`} />
             </button>
@@ -170,7 +190,11 @@ function Navbar({ user, isAuthorized, onLogout }) {
         {mobileMenuOpen && (
           <nav
             aria-label="Navegação mobile"
-            className="flex flex-col gap-5 border-t border-gray-100 py-5 md:hidden"
+            className={
+              isHomepage
+                ? homeStyles.homeMobileNav
+                : "flex flex-col gap-5 border-t border-gray-100 py-5 md:hidden"
+            }
           >
             {navigationLinks}
           </nav>

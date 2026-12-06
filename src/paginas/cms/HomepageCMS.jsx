@@ -10,11 +10,14 @@ import {
   STORAGE_BUCKETS,
 } from "../../supabase/storageService";
 
+import styles from "./../cms_css/ProjetosCMS.module.css";
+
 const emptyForm = {
   hero_title: "",
   hero_subtitle: "",
   introduction: "",
   hero_image: "",
+  about_image: "",
 };
 
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -32,12 +35,17 @@ function HomepageCMS() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Gestão da imagem
+  // Gestão da imagem principal (header)
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [removeImage, setRemoveImage] = useState(false);
 
-  // Obter URL da imagem
+  // Gestão da imagem Sobre mim
+  const [aboutImageFile, setAboutImageFile] = useState(null);
+  const [aboutImagePreview, setAboutImagePreview] = useState(null);
+  const [removeAboutImage, setRemoveAboutImage] = useState(false);
+
+  // Obter URL de uma imagem
   function getImageUrl(imagePath) {
     if (!imagePath) return null;
 
@@ -49,7 +57,14 @@ function HomepageCMS() {
     return getPublicUrl(STORAGE_BUCKETS.HOMEPAGE, imagePath);
   }
 
-  // Verificar autenticação e carregar homepage
+  // Verificar se é um caminho do Supabase Storage
+  function isStoragePath(path) {
+    if (!path) return false;
+
+    return !path.startsWith("http://") && !path.startsWith("https://");
+  }
+
+  // Verificar autenticação e carregar Homepage
   useEffect(() => {
     let isMounted = true;
 
@@ -57,13 +72,9 @@ function HomepageCMS() {
       try {
         const { data, error } = await supabase
           .from("homepage")
-          .select("id, hero_title, hero_subtitle, introduction, hero_image, status")
+          .select("id, hero_title, hero_subtitle, introduction, hero_image, about_image, status")
           .eq("firebase_uid", uid)
           .maybeSingle();
-
-        console.log("Utilizador Firebase:", uid);
-        console.log("Dados Homepage:", data);
-        console.log("Erro Supabase:", error);
 
         if (error) throw error;
 
@@ -78,19 +89,28 @@ function HomepageCMS() {
             hero_subtitle: data.hero_subtitle || "",
             introduction: data.introduction || "",
             hero_image: data.hero_image || "",
+            about_image: data.about_image || "",
           });
 
+          // Imagem principal
           setImagePreview(getImageUrl(data.hero_image));
-          console.log("URL da imagem:", getImageUrl(data.hero_image));
+
+          // Imagem Sobre mim
+          setAboutImagePreview(getImageUrl(data.about_image));
         } else {
           setHomepageId(null);
           setStatus("RASCUNHO");
           setFormData(emptyForm);
+
           setImagePreview(null);
+          setAboutImagePreview(null);
         }
 
         setImageFile(null);
         setRemoveImage(false);
+
+        setAboutImageFile(null);
+        setRemoveAboutImage(false);
       } catch (error) {
         console.error("Erro ao carregar Homepage:", error);
 
@@ -115,12 +135,16 @@ function HomepageCMS() {
         setFirebaseUid(null);
         setHomepageId(null);
         setFormData(emptyForm);
+
         setImageFile(null);
         setImagePreview(null);
         setRemoveImage(false);
 
-        setErrorMessage("Inicia sessão para gerir a Homepage.");
+        setAboutImageFile(null);
+        setAboutImagePreview(null);
+        setRemoveAboutImage(false);
 
+        setErrorMessage("Inicia sessão para gerir a Homepage.");
         setLoading(false);
         return;
       }
@@ -136,7 +160,7 @@ function HomepageCMS() {
     };
   }, []);
 
-  // Atualizar campos do formulário
+  // Atualizar campos de texto
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -147,26 +171,31 @@ function HomepageCMS() {
 
     setErrorMessage("");
     setSuccessMessage("");
-  } // Selecionar imagem
-  function handleImageChange(event) {
-    const file = event.target.files?.[0];
+  }
 
-    // Permitir selecionar novamente o mesmo ficheiro
-    event.target.value = "";
-
-    if (!file) return;
-
+  // Validar imagem selecionada
+  function validateImage(file) {
     if (!allowedImageTypes.includes(file.type)) {
       setErrorMessage("Formato não permitido. Utiliza JPG, PNG ou WEBP.");
-      return;
+      return false;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setErrorMessage("A imagem não pode exceder 5 MB.");
-      return;
+      return false;
     }
 
-    // Libertar pré-visualização temporária anterior
+    return true;
+  }
+
+  // Selecionar imagem principal
+  function handleImageChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) return;
+    if (!validateImage(file)) return;
+
     if (imagePreview?.startsWith("blob:")) {
       URL.revokeObjectURL(imagePreview);
     }
@@ -179,7 +208,7 @@ function HomepageCMS() {
     setSuccessMessage("");
   }
 
-  // Remover imagem
+  // Remover imagem principal
   function handleRemoveImage() {
     if (imagePreview?.startsWith("blob:")) {
       URL.revokeObjectURL(imagePreview);
@@ -193,11 +222,38 @@ function HomepageCMS() {
     setSuccessMessage("");
   }
 
-  // Verificar se é um caminho do Supabase Storage
-  function isStoragePath(path) {
-    if (!path) return false;
+  // Selecionar imagem Sobre mim
+  function handleAboutImageChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
 
-    return !path.startsWith("http://") && !path.startsWith("https://");
+    if (!file) return;
+    if (!validateImage(file)) return;
+
+    if (aboutImagePreview?.startsWith("blob:")) {
+      URL.revokeObjectURL(aboutImagePreview);
+    }
+
+    setAboutImageFile(file);
+    setAboutImagePreview(URL.createObjectURL(file));
+    setRemoveAboutImage(false);
+
+    setErrorMessage("");
+    setSuccessMessage("");
+  }
+
+  // Remover imagem Sobre mim
+  function handleRemoveAboutImage() {
+    if (aboutImagePreview?.startsWith("blob:")) {
+      URL.revokeObjectURL(aboutImagePreview);
+    }
+
+    setAboutImageFile(null);
+    setAboutImagePreview(null);
+    setRemoveAboutImage(true);
+
+    setErrorMessage("");
+    setSuccessMessage("");
   }
 
   // Guardar conteúdos da Homepage
@@ -206,6 +262,12 @@ function HomepageCMS() {
 
     setErrorMessage("");
     setSuccessMessage("");
+
+    // Identificar a ação escolhida
+    const submitAction = event.nativeEvent?.submitter?.value || "save";
+
+    const targetStatus =
+      submitAction === "publish" ? "PUBLICADO" : submitAction === "draft" ? "RASCUNHO" : status;
 
     const user = auth.currentUser;
 
@@ -217,12 +279,18 @@ function HomepageCMS() {
     setSaving(true);
 
     let uploadedImagePath = null;
+    let uploadedAboutImagePath = null;
+
     const previousImagePath = formData.hero_image;
+    const previousAboutImagePath = formData.about_image;
 
     try {
+      // --------------------------------
+      // 1. Gerir imagem principal
+      // --------------------------------
+
       let heroImagePath = previousImagePath;
 
-      // Upload de uma nova imagem
       if (imageFile) {
         uploadedImagePath = await uploadFile({
           bucket: STORAGE_BUCKETS.HOMEPAGE,
@@ -236,24 +304,51 @@ function HomepageCMS() {
         heroImagePath = uploadedImagePath;
       }
 
-      // Remover imagem existente
       if (removeImage) {
         heroImagePath = null;
       }
+
+      // --------------------------------
+      // 2. Gerir imagem Sobre mim
+      // --------------------------------
+
+      let aboutImagePath = previousAboutImagePath;
+
+      if (aboutImageFile) {
+        uploadedAboutImagePath = await uploadFile({
+          bucket: STORAGE_BUCKETS.HOMEPAGE,
+          file: aboutImageFile,
+          firebaseUid: user.uid,
+          folder: "about",
+          allowedTypes: allowedImageTypes,
+          maxSizeMB: 5,
+        });
+
+        aboutImagePath = uploadedAboutImagePath;
+      }
+
+      if (removeAboutImage) {
+        aboutImagePath = null;
+      }
+
+      // --------------------------------
+      // 3. Preparar dados para Supabase
+      // --------------------------------
 
       const homepageData = {
         hero_title: formData.hero_title,
         hero_subtitle: formData.hero_subtitle,
         introduction: formData.introduction,
         hero_image: heroImagePath,
+        about_image: aboutImagePath,
         firebase_uid: user.uid,
+        status: targetStatus,
         updated_at: new Date().toISOString(),
       };
 
       let result;
 
       if (homepageId) {
-        // Atualizar registo existente
         result = await supabase
           .from("homepage")
           .update(homepageData)
@@ -262,31 +357,40 @@ function HomepageCMS() {
           .select("id, status")
           .single();
       } else {
-        // Criar primeiro registo
-        result = await supabase
-          .from("homepage")
-          .insert({
-            ...homepageData,
-            status: "RASCUNHO",
-          })
-          .select("id, status")
-          .single();
+        result = await supabase.from("homepage").insert(homepageData).select("id, status").single();
       }
 
       if (result.error) {
         throw result.error;
       }
 
-      // Eliminar imagem anterior depois de guardar
+      // --------------------------------
+      // 4. Eliminar imagens anteriores
+      // --------------------------------
+
       const imageWasChanged = previousImagePath && (imageFile || removeImage);
 
       if (imageWasChanged && isStoragePath(previousImagePath)) {
         try {
           await deleteFile(STORAGE_BUCKETS.HOMEPAGE, previousImagePath);
         } catch (deleteError) {
-          console.error("Não foi possível eliminar a imagem anterior:", deleteError);
+          console.error("Não foi possível eliminar a imagem principal anterior:", deleteError);
         }
       }
+
+      const aboutImageWasChanged = previousAboutImagePath && (aboutImageFile || removeAboutImage);
+
+      if (aboutImageWasChanged && isStoragePath(previousAboutImagePath)) {
+        try {
+          await deleteFile(STORAGE_BUCKETS.HOMEPAGE, previousAboutImagePath);
+        } catch (deleteError) {
+          console.error("Não foi possível eliminar a imagem Sobre mim anterior:", deleteError);
+        }
+      }
+
+      // --------------------------------
+      // 5. Atualizar estado após guardar
+      // --------------------------------
 
       setHomepageId(result.data.id);
       setStatus(result.data.status || "RASCUNHO");
@@ -294,23 +398,43 @@ function HomepageCMS() {
       setFormData((current) => ({
         ...current,
         hero_image: heroImagePath || "",
+        about_image: aboutImagePath || "",
       }));
 
       setImagePreview(heroImagePath ? getImageUrl(heroImagePath) : null);
 
+      setAboutImagePreview(aboutImagePath ? getImageUrl(aboutImagePath) : null);
+
       setImageFile(null);
       setRemoveImage(false);
 
-      setSuccessMessage("Conteúdos da Homepage guardados com sucesso.");
+      setAboutImageFile(null);
+      setRemoveAboutImage(false);
+
+      setSuccessMessage(
+        targetStatus === "PUBLICADO"
+          ? "Homepage publicada com sucesso."
+          : targetStatus === "RASCUNHO"
+            ? "Homepage guardada como rascunho."
+            : "Alterações guardadas com sucesso."
+      );
     } catch (error) {
       console.error("Erro ao guardar Homepage:", error);
 
-      // Limpar upload se a gravação falhar
+      // Limpar uploads se a gravação falhar
       if (uploadedImagePath) {
         try {
           await deleteFile(STORAGE_BUCKETS.HOMEPAGE, uploadedImagePath);
         } catch (deleteError) {
-          console.error("Não foi possível eliminar a imagem enviada:", deleteError);
+          console.error("Não foi possível eliminar a imagem principal enviada:", deleteError);
+        }
+      }
+
+      if (uploadedAboutImagePath) {
+        try {
+          await deleteFile(STORAGE_BUCKETS.HOMEPAGE, uploadedAboutImagePath);
+        } catch (deleteError) {
+          console.error("Não foi possível eliminar a imagem Sobre mim enviada:", deleteError);
         }
       }
 
@@ -323,62 +447,48 @@ function HomepageCMS() {
     }
   }
 
-  const inputClass =
-    "mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-gray-600 focus:ring-2 focus:ring-gray-200";
-
   return (
-    <section className="mx-auto max-w-4xl">
+    <section className={`${styles.page} ${styles.homepagePage}`}>
       {/* Cabeçalho */}
-      <header className="mb-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight text-gray-900">
-            Gestão da Homepage
-          </h1>
-
-          {!loading && (
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                status === "PUBLICADO"
-                  ? "bg-green-50 text-green-700"
-                  : "bg-yellow-50 text-yellow-700"
-              }`}
-            >
-              {status}
-            </span>
-          )}
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Homepage</h1>
+          <p className={styles.description}>Gestão de página</p>
         </div>
 
-        <p className="mt-2 text-sm leading-6 text-gray-500">
-          Gere os conteúdos de apresentação e a imagem principal da página inicial.
-        </p>
+        {!loading && (
+          <span className={styles.status}>
+            <span
+              className={`${styles.statusDot} ${status !== "PUBLICADO" ? styles.draftDot : ""}`}
+              aria-hidden="true"
+            />
+            {status}
+          </span>
+        )}
       </header>
 
       {/* Carregamento */}
       {loading ? (
-        <p
-          className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500"
-          role="status"
-        >
+        <p className={styles.loading} role="status">
           A carregar os conteúdos da Homepage...
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {" "}
-          {/* Apresentação */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <div className="mb-5">
-              <h2 className="text-base font-semibold text-gray-900">Apresentação principal</h2>
-
-              <p className="mt-1 text-sm text-gray-500">
-                Conteúdos que aparecem na primeira secção da Homepage.
-              </p>
+        <form onSubmit={handleSubmit} className={styles.homepageForm}>
+          {/* 01 — Apresentação */}
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>01 — Apresentação</p>
+                <h2 className={styles.editorSectionTitle}>Conteúdo principal</h2>
+                <p className={styles.editorSectionDescription}>
+                  Conteúdos que aparecem na primeira secção da Homepage.
+                </p>
+              </div>
             </div>
 
-            <div className="space-y-5">
-              <div>
-                <label htmlFor="hero_title" className="text-sm font-medium text-gray-700">
-                  Título principal
-                </label>
+            <div className={styles.fieldGrid}>
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="hero_title">Título principal</label>
 
                 <input
                   id="hero_title"
@@ -386,15 +496,13 @@ function HomepageCMS() {
                   type="text"
                   value={formData.hero_title}
                   onChange={handleChange}
-                  className={inputClass}
+                  className={styles.input}
                   placeholder="Ex.: O meu Portefólio"
                 />
               </div>
 
-              <div>
-                <label htmlFor="hero_subtitle" className="text-sm font-medium text-gray-700">
-                  Subtítulo
-                </label>
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="hero_subtitle">Subtítulo</label>
 
                 <input
                   id="hero_subtitle"
@@ -402,15 +510,13 @@ function HomepageCMS() {
                   type="text"
                   value={formData.hero_subtitle}
                   onChange={handleChange}
-                  className={inputClass}
-                  placeholder="Ex.: Olá, eu sou a Maria Leonor Frias."
+                  className={styles.input}
+                  placeholder="Ex.: Olá, eu sou..."
                 />
               </div>
 
-              <div>
-                <label htmlFor="introduction" className="text-sm font-medium text-gray-700">
-                  Texto introdutório
-                </label>
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label htmlFor="introduction">Texto introdutório</label>
 
                 <textarea
                   id="introduction"
@@ -418,36 +524,40 @@ function HomepageCMS() {
                   rows={4}
                   value={formData.introduction}
                   onChange={handleChange}
-                  className={inputClass}
+                  className={styles.input}
                   placeholder="Escreve uma breve apresentação..."
                 />
               </div>
             </div>
           </section>
-          {/* Imagem principal */}
-          <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-            <div className="mb-5">
-              <h2 className="text-base font-semibold text-gray-900">Imagem principal</h2>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Fotografia apresentada junto ao título da Homepage.
-              </p>
+          {/* 02 — Imagem principal */}
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>02 — Visual</p>
+                <h2 className={styles.editorSectionTitle}>Imagem principal</h2>
+                <p className={styles.editorSectionDescription}>
+                  Escolhe a imagem apresentada na primeira secção da Homepage.
+                </p>
+              </div>
             </div>
 
             {imagePreview ? (
-              <div className="space-y-4">
-                <div className="overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+              <div>
+                <div className={styles.coverPreview}>
                   <img
                     src={imagePreview}
                     alt="Pré-visualização da imagem principal"
-                    className="max-h-80 w-full object-contain"
+                    style={{ objectFit: "contain" }}
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className={styles.actions}>
                   <label
                     htmlFor="hero-image-upload"
-                    className="cursor-pointer rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    className={styles.secondaryButton}
+                    style={{ cursor: "pointer" }}
                   >
                     Substituir imagem
                   </label>
@@ -455,7 +565,7 @@ function HomepageCMS() {
                   <button
                     type="button"
                     onClick={handleRemoveImage}
-                    className="rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                    className={styles.secondaryButton}
                   >
                     Remover imagem
                   </button>
@@ -464,11 +574,10 @@ function HomepageCMS() {
             ) : (
               <label
                 htmlFor="hero-image-upload"
-                className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center transition hover:border-gray-500 hover:bg-gray-100"
+                className={`${styles.addSectionButton} ${styles.imageDropzone}`}
               >
-                <span className="text-sm font-medium text-gray-700">Selecionar imagem</span>
-
-                <span className="mt-2 text-xs text-gray-500">JPG, PNG ou WEBP · Máximo 5 MB</span>
+                <strong>Selecionar imagem</strong>
+                <span className={styles.helpText}>JPG, PNG ou WEBP · Máximo 5 MB</span>
               </label>
             )}
 
@@ -477,32 +586,120 @@ function HomepageCMS() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
-              className="sr-only"
+              className={styles.visuallyHidden}
             />
 
-            <p className="mt-3 text-xs text-gray-500">
-              A imagem é opcional. Podes substituí-la ou removê-la sempre que quiseres.
+            <p className={styles.helpText}>
+              A imagem é opcional. Podes substituí-la ou removê-la quando quiseres.
             </p>
           </section>
+
+          {/* 03 — Imagem Sobre mim */}
+          <section className={styles.editorSection}>
+            <div className={styles.editorSectionHeader}>
+              <div>
+                <p className={styles.eyebrow}>03 — Sobre mim</p>
+                <h2 className={styles.editorSectionTitle}>Imagem de apresentação</h2>
+                <p className={styles.editorSectionDescription}>
+                  Escolhe a fotografia apresentada na secção Sobre mim da Homepage.
+                </p>
+              </div>
+            </div>
+
+            {aboutImagePreview ? (
+              <div>
+                <div className={styles.coverPreview}>
+                  <img
+                    src={aboutImagePreview}
+                    alt="Pré-visualização da imagem Sobre mim"
+                    style={{ objectFit: "contain" }}
+                  />
+                </div>
+
+                <div className={styles.actions}>
+                  <label
+                    htmlFor="about-image-upload"
+                    className={styles.secondaryButton}
+                    style={{ cursor: "pointer" }}
+                  >
+                    Substituir imagem
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleRemoveAboutImage}
+                    className={styles.secondaryButton}
+                  >
+                    Remover imagem
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label
+                htmlFor="about-image-upload"
+                className={`${styles.addSectionButton} ${styles.imageDropzone}`}
+              >
+                <strong>Selecionar imagem</strong>
+                <span className={styles.helpText}>JPG, PNG ou WEBP · Máximo 5 MB</span>
+              </label>
+            )}
+
+            <input
+              id="about-image-upload"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleAboutImageChange}
+              className={styles.visuallyHidden}
+            />
+
+            <p className={styles.helpText}>
+              Esta imagem é independente da imagem principal do header.
+            </p>
+          </section>
+
           {/* Mensagens */}
           {errorMessage && (
-            <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <p className={`${styles.message} ${styles.errorMessage}`} role="alert">
               {errorMessage}
             </p>
           )}
+
           {successMessage && (
-            <p className="rounded-md bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
+            <p className={`${styles.message} ${styles.successMessage}`} role="status">
               {successMessage}
             </p>
           )}
+
           {/* Ações */}
-          <div className="flex justify-end">
+          <div className={styles.formActions}>
             <button
               type="submit"
+              name="action"
+              value="save"
               disabled={saving || !firebaseUid}
-              className="rounded-md bg-gray-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className={styles.secondaryButton}
             >
               {saving ? "A guardar..." : "Guardar alterações"}
+            </button>
+
+            <button
+              type="submit"
+              name="action"
+              value="draft"
+              disabled={saving || !firebaseUid}
+              className={styles.secondaryButton}
+            >
+              Guardar como rascunho
+            </button>
+
+            <button
+              type="submit"
+              name="action"
+              value="publish"
+              disabled={saving || !firebaseUid}
+              className={styles.primaryButton}
+            >
+              {saving ? "A guardar..." : "Publicar"}
             </button>
           </div>
         </form>

@@ -1,0 +1,48 @@
+:root,
+.theme-public {
+  color-scheme: light;
+
+  --background-primary: var(--color-white);
+  --background-secondary: var(--color-gray-50);
+
+  --surface-primary: var(--color-white);
+  --surface-secondary: var(--color-gray-50);
+  --surface-tertiary: var(--color-gray-100);
+
+  --text-primary: var(--color-black);
+  --text-secondary: var(--color-gray-600);
+  --text-muted: var(--color-gray-500);
+
+  --border-primary: var(--color-gray-200);
+  --border-secondary: var(--color-gray-100);
+
+  --accent-primary: var(--color-coral);
+  --accent-secondary: var(--color-peach);
+
+  --navbar-background: var(--color-white);
+  --navbar-text: var(--color-black);
+}
+
+.theme-private {
+  color-scheme: light;
+
+  --background-primary: var(--color-gray-50);
+  --background-secondary: var(--color-white);
+
+  --surface-primary: var(--color-white);
+  --surface-secondary: var(--color-gray-50);
+  --surface-tertiary: var(--color-gray-100);
+
+  --text-primary: var(--color-black);
+  --text-secondary: var(--color-gray-600);
+  --text-muted: var(--color-gray-500);
+
+  --border-primary: var(--color-gray-200);
+  --border-secondary: var(--color-gray-100);
+
+  --accent-primary: var(--color-peach);
+  --accent-secondary: var(--color-coral);
+
+  --navbar-background: var(--color-black);
+  --navbar-text: var(--color-white);
+}

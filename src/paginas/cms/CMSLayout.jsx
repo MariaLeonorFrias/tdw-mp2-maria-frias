@@ -1,20 +1,47 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import CMSNavbar from "./CMSNavbar";
+import styles from "../cms_css/CMSLayout.module.css";
 
 function CMSLayout({ onLogout, user }) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarPinned, setSidebarPinned] = useState(false);
+  const [sidebarHovered, setSidebarHovered] = useState(false);
+  const [manualClosed, setManualClosed] = useState(false);
+
+  const sidebarOpen = sidebarPinned || (sidebarHovered && !manualClosed);
+
+  const handleMouseEnter = () => {
+    setSidebarHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setSidebarHovered(false);
+    setManualClosed(false);
+  };
 
   const toggleSidebar = () => {
-    setSidebarOpen((current) => !current);
+    if (sidebarOpen) {
+      setSidebarPinned(false);
+      setManualClosed(true);
+    } else {
+      setSidebarPinned(true);
+      setManualClosed(false);
+    }
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-white text-black flex">
-      <CMSNavbar user={user} onLogout={onLogout} isOpen={sidebarOpen} onToggle={toggleSidebar} />
+    <div className={`${styles.layout} theme-private`}>
+      <CMSNavbar
+        user={user}
+        onLogout={onLogout}
+        isOpen={sidebarOpen}
+        onToggle={toggleSidebar}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      />
 
-      <main className="flex-1 min-w-0 min-h-0 h-full overflow-y-auto">
-        <div className="max-w-7xl mx-auto px-6 py-10 md:px-12 md:py-14">
+      <main className={styles.main}>
+        <div className={styles.content}>
           <Outlet />
         </div>
       </main>
