@@ -1,167 +1,206 @@
 
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
+import styles from "../cms_css/CMSNavbar.module.css";
+import logotipo from "../../images/logotipo.png";
 
-function CMSNavbar({ onLogout, user, isOpen, onToggle }) {
+function CMSNavbar({
+                     onLogout,
+                     user,
+                     isOpen,
+                     onToggle,
+                     onMouseEnter,
+                     onMouseLeave,
+                   }) {
   const portfolioNavigation = [
-    { label: "Homepage", path: "/cms/homepage" },
-    { label: "Sobre", path: "/cms/sobre" },
-    { label: "Projetos", path: "/cms/projetos" },
-    { label: "Experiências", path: "/cms/experiencias" },
-
-
-
+    { label: "Homepage", path: "/cms/homepage", icon: "fa-house" },
+    { label: "Sobre", path: "/cms/sobre", icon: "fa-user" },
+    { label: "Projetos", path: "/cms/projetos", icon: "fa-folder-open" },
+    {
+      label: "Experiências",
+      path: "/cms/experiencias",
+      icon: "fa-briefcase",
+    },
   ];
 
   const resourcesNavigation = [
-    { label: "Learning Hub", path: "/cms/livros" },
+    { label: "Learning Hub", path: "/cms/livros", icon: "fa-book-open" },
   ];
 
+  const displayName = user?.displayName || "Maria Leonor Frias";
+
+  const initials = displayName
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase();
+
   const navLinkClass = ({ isActive }) =>
-      `block px-3 py-2.5 text-sm rounded-sm transition-colors ${
-          isActive
-              ? "bg-gray-100 text-black font-semibold"
-              : "text-gray-500 hover:text-black hover:bg-gray-50"
-      }`;
+      `${styles.navLink} ${isActive ? styles.active : ""}`;
+
+  const renderNavigationItem = (item) => (
+      <NavLink
+          key={item.path}
+          to={item.path}
+          className={navLinkClass}
+          title={!isOpen ? item.label : undefined}
+      >
+        <i
+            className={`fa-solid ${item.icon} ${styles.navIcon}`}
+            aria-hidden="true"
+        />
+
+        {isOpen && <span className={styles.navLabel}>{item.label}</span>}
+      </NavLink>
+  );
 
   return (
-      <>
-        {isOpen ? (
-            <div className="w-64 shrink-0">
-              <aside className="fixed inset-y-0 left-0 z-30 w-64 h-screen border-r border-gray-200 flex flex-col bg-white">
+      <aside
+          className={`${styles.sidebar} ${
+              isOpen ? styles.expanded : styles.collapsed
+          }`}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
+      >
 
-                {/* Identidade */}
-                <div className="px-6 py-8">
-                  <div className="flex items-center justify-between">
-                    <Link
-                        to="/cms"
-                        className="text-2xl font-bold tracking-tight"
-                    >
-                      Career Hub<span className="text-gray-400">.</span>
-                    </Link>
+        {/* Identidade e botão de controlo */}
+        <div className={styles.brandArea}>
+          <Link
+              to="/cms"
+              className={styles.brand}
+              title="Career Hub"
+          >
+            <img
+                src={logotipo}
+                alt="Logótipo Career Hub"
+                className={styles.brandLogo}
+            />
+            {isOpen && (
+                <span className={styles.brandName}>
+        Portefólio Hub<span className={styles.brandDot}>.</span>
+      </span>
+            )}
+          </Link>
 
-                    <button
-                        onClick={onToggle}
-                        aria-label="Fechar menu"
-                        className="text-gray-400 hover:text-black transition-colors"
-                    >
-                      <span className="text-xl">×</span>
-                    </button>
-                  </div>
-                </div>
+          {isOpen && (
 
-                {/* Navegação */}
-                <nav className="px-4 flex-1 overflow-y-auto">
+              <button
+                  type="button"
+                  className={styles.toggleButton}
+                  onClick={onToggle}
+                  aria-label={isOpen ? "Recolher menu" : "Expandir menu"}
+                  aria-expanded={isOpen}
+                  title={isOpen ? "Recolher menu" : "Expandir menu"}
+              >
+                <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                  <path d={isOpen ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"} />
+                </svg>
+              </button>
 
-                  {/* Dashboard */}
-                  <div className="mb-7">
-                    <NavLink
-                        to="/cms"
-                        end
-                        className={navLinkClass}
-                    >
-                      Dashboard
-                    </NavLink>
-                  </div>
+          )}
+        </div>
 
-                  {/* Gestão de Portefólio */}
-                  <div className="mb-7">
-                    <p className="px-3 mb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-400">
-                      Gestão de Portefólio
-                    </p>
+        {/* Navegação */}
+        <nav className={styles.navigation}>
+          <div className={styles.navigationGroup}>
+            {isOpen && <p className={styles.sectionLabel}>Geral</p>}
 
-                    <div className="flex flex-col gap-1">
-                      {portfolioNavigation.map((item) => (
-                          <NavLink
-                              key={item.path}
-                              to={item.path}
-                              className={navLinkClass}
-                          >
-                            {item.label}
-                          </NavLink>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Recursos */}
-                  <div>
-                    <p className="px-3 mb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-400">
-                      Recursos
-                    </p>
-
-                    <div className="flex flex-col gap-1">
-                      {resourcesNavigation.map((item) => (
-                          <NavLink
-                              key={item.path}
-                              to={item.path}
-                              className={navLinkClass}
-                          >
-                            {item.label}
-                          </NavLink>
-                      ))}
-                    </div>
-                  </div>
-                </nav>
-
-                {/* Perfil e logout */}
-                <div className="px-6 py-6 border-t border-gray-200">
-
-                  <div className="flex flex-col items-center text-center mb-5">
-                    <div className="w-16 h-16 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden">
-                      {user?.photoURL ? (
-                          <NavLink
-                              to="/cms/biblioteca"
-                              aria-label="Abrir perfil"
-                              title="Perfil"
-                              className="w-16 h-16 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden hover:ring-2 hover:ring-gray-300 transition-all cursor-pointer"
-                          >
-                            {user?.photoURL ? (
-                                <img
-                                    src={user.photoURL}
-                                    alt="Fotografia de perfil"
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <span className="text-gray-400 text-2xl">○</span>
-                            )}
-                          </NavLink>
-                      ) : (
-                          <span className="text-gray-400 text-2xl">○</span>
-                      )}
-                    </div>
-
-                    <p className="text-sm font-medium mt-3">
-                      {user?.displayName || "Maria Leonor Frias"}
-                    </p>
-                  </div>
-
-                  <Link
-                      to="/"
-                      className="block w-full border border-gray-200 rounded-md py-2.5 text-center text-sm text-gray-600 hover:bg-gray-50 hover:text-black transition-colors"
-                  >
-                    Ver portefólio
-                  </Link>
-
-                  <button
-                      type="button"
-                      onClick={onLogout}
-                      className="w-full mt-2 py-2 text-sm text-gray-500 hover:text-black transition-colors"
-                  >
-                    Terminar sessão
-                  </button>
-                </div>
-              </aside>
-            </div>
-        ) : (
-            <button
-                onClick={onToggle}
-                aria-label="Abrir menu"
-                className="fixed top-6 left-6 z-30 p-2 text-gray-500 hover:text-black"
+            <NavLink
+                to="/cms"
+                end
+                className={navLinkClass}
+                title={!isOpen ? "Dashboard" : undefined}
             >
-              <span className="text-xl">☰</span>
-            </button>
-        )}
-      </>
+              <i
+                  className={`fa-solid fa-chart-pie ${styles.navIcon}`}
+                  aria-hidden="true"
+              />
+              {isOpen && <span className={styles.navLabel}>Dashboard</span>}
+            </NavLink>
+          </div>
+
+          <div className={styles.navigationGroup}>
+            {isOpen && (
+                <p className={styles.sectionLabel}>Gestão de Portefólio</p>
+            )}
+
+            {!isOpen && <div className={styles.collapsedDivider} />}
+
+            {portfolioNavigation.map(renderNavigationItem)}
+          </div>
+
+          <div className={styles.navigationGroup}>
+            {isOpen && <p className={styles.sectionLabel}>Recursos</p>}
+
+            {!isOpen && <div className={styles.collapsedDivider} />}
+
+            {resourcesNavigation.map(renderNavigationItem)}
+          </div>
+        </nav>
+
+        {/* Perfil e ações */}
+        <div className={styles.footer}>
+          <Link
+              to="/cms/biblioteca"
+              className={styles.profile}
+              title={!isOpen ? "Perfil" : undefined}
+          >
+            <div className={styles.avatar}>
+              {user?.photoURL ? (
+                  <img src={user.photoURL} alt="" />
+              ) : (
+                  <span>{initials}</span>
+              )}
+            </div>
+
+            {isOpen && (
+                <div className={styles.profileInfo}>
+                  <span className={styles.profileName}>{displayName}</span>
+                  <span className={styles.profileDescription}>
+                Área pessoal
+              </span>
+                </div>
+            )}
+          </Link>
+
+          <Link
+              to="/"
+              className={styles.footerAction}
+              title={!isOpen ? "Ver portefólio" : undefined}
+          >
+            <i
+                className="fa-solid fa-arrow-up-right-from-square"
+                aria-hidden="true"
+            />
+            {isOpen && <span>Ver portefólio</span>}
+          </Link>
+
+          <button
+              type="button"
+              onClick={onLogout}
+              className={`${styles.footerAction} ${styles.logout}`}
+              title={!isOpen ? "Terminar sessão" : undefined}
+          >
+            <i
+                className="fa-solid fa-arrow-right-from-bracket"
+                aria-hidden="true"
+            />
+            {isOpen && <span>Terminar sessão</span>}
+          </button>
+        </div>
+      </aside>
   );
 }
 
