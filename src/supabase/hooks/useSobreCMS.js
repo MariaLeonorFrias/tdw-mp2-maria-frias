@@ -1,10 +1,5 @@
-
 import { useEffect, useMemo, useState } from "react";
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { onAuthStateChanged } from "firebase/auth";
 
 import { auth } from "../../firebase/Firebaseconfig";
@@ -16,11 +11,7 @@ import {
   updateProfileStatus,
 } from "../services/profileService";
 
-import {
-  uploadFile,
-  deleteFile,
-  STORAGE_BUCKETS,
-} from "../storageService";
+import { uploadFile, deleteFile, STORAGE_BUCKETS } from "../storageService";
 
 // --------------------------------------------------
 // FORMULÁRIO INICIAL
@@ -77,9 +68,7 @@ function normalizeProfile(profile) {
 
     interests_title: profile.interests_title || "",
     interests_description: profile.interests_description || "",
-    interests: Array.isArray(profile.interests)
-        ? profile.interests
-        : [],
+    interests: Array.isArray(profile.interests) ? profile.interests : [],
 
     perspective_quote: profile.perspective_quote || "",
     perspective_author: profile.perspective_author || "",
@@ -165,18 +154,9 @@ export default function useSobreCMS() {
   // --------------------------------------------------
 
   const fileUrlsQuery = useQuery({
-    queryKey: [
-      "cms",
-      "profile-files",
-      firebaseUid,
-      profile?.profile_image,
-      profile?.cv_url,
-    ],
+    queryKey: ["cms", "profile-files", firebaseUid, profile?.profile_image, profile?.cv_url],
     queryFn: () => getProfileFileUrls(profile),
-    enabled:
-        !!firebaseUid &&
-        !!profile &&
-        (!!profile.profile_image || !!profile.cv_url),
+    enabled: !!firebaseUid && !!profile && (!!profile.profile_image || !!profile.cv_url),
   });
 
   const storedImageUrl = fileUrlsQuery.data?.imageUrl || "";
@@ -255,9 +235,7 @@ export default function useSobreCMS() {
     setFormData((current) => ({
       ...current,
       interests: current.interests.map((interest) =>
-          interest.id === id
-              ? { ...interest, [field]: value }
-              : interest
+        interest.id === id ? { ...interest, [field]: value } : interest
       ),
     }));
   }
@@ -265,9 +243,7 @@ export default function useSobreCMS() {
   function removeInterest(id) {
     setFormData((current) => ({
       ...current,
-      interests: current.interests.filter(
-          (interest) => interest.id !== id
-      ),
+      interests: current.interests.filter((interest) => interest.id !== id),
     }));
   }
 
@@ -379,30 +355,15 @@ export default function useSobreCMS() {
         });
 
         // Eliminar ficheiros antigos depois de guardar
-        if (
-            profile?.profile_image &&
-            profile.profile_image !== newProfileImage
-        ) {
-          await deleteFile(
-              STORAGE_BUCKETS.PROFILE,
-              profile.profile_image
-          ).catch((error) => {
-            console.warn(
-                "Não foi possível eliminar a imagem anterior:",
-                error
-            );
+        if (profile?.profile_image && profile.profile_image !== newProfileImage) {
+          await deleteFile(STORAGE_BUCKETS.PROFILE, profile.profile_image).catch((error) => {
+            console.warn("Não foi possível eliminar a imagem anterior:", error);
           });
         }
 
         if (profile?.cv_url && profile.cv_url !== newCV) {
-          await deleteFile(
-              STORAGE_BUCKETS.PROFILE,
-              profile.cv_url
-          ).catch((error) => {
-            console.warn(
-                "Não foi possível eliminar o CV anterior:",
-                error
-            );
+          await deleteFile(STORAGE_BUCKETS.PROFILE, profile.cv_url).catch((error) => {
+            console.warn("Não foi possível eliminar o CV anterior:", error);
           });
         }
 
@@ -410,16 +371,11 @@ export default function useSobreCMS() {
       } catch (error) {
         // Limpar uploads novos se a gravação falhar
         await Promise.all(
-            uploadedFiles.map((path) =>
-                deleteFile(STORAGE_BUCKETS.PROFILE, path).catch(
-                    (cleanupError) => {
-                      console.warn(
-                          "Erro na limpeza do ficheiro:",
-                          cleanupError
-                      );
-                    }
-                )
-            )
+          uploadedFiles.map((path) =>
+            deleteFile(STORAGE_BUCKETS.PROFILE, path).catch((cleanupError) => {
+              console.warn("Erro na limpeza do ficheiro:", cleanupError);
+            })
+          )
         );
 
         throw error;
@@ -433,17 +389,13 @@ export default function useSobreCMS() {
       setFormData(normalizeProfile(savedProfile));
 
       setErrorMessage("");
-      setSuccessMessage(
-          "Perfil e ficheiros guardados com sucesso."
-      );
+      setSuccessMessage("Perfil e ficheiros guardados com sucesso.");
 
       await invalidateProfileQueries();
     },
 
     onError: (error) => {
-      setErrorMessage(
-          error.message || "Não foi possível guardar as alterações."
-      );
+      setErrorMessage(error.message || "Não foi possível guardar as alterações.");
       setSuccessMessage("");
     },
   });
@@ -474,19 +426,14 @@ export default function useSobreCMS() {
       setErrorMessage("");
 
       setSuccessMessage(
-          status === "PUBLICADO"
-              ? "Perfil publicado com sucesso."
-              : "Perfil retirado de publicação."
+        status === "PUBLICADO" ? "Perfil publicado com sucesso." : "Perfil retirado de publicação."
       );
 
       await invalidateProfileQueries();
     },
 
     onError: (error) => {
-      setErrorMessage(
-          error.message ||
-          "Não foi possível alterar o estado de publicação."
-      );
+      setErrorMessage(error.message || "Não foi possível alterar o estado de publicação.");
       setSuccessMessage("");
     },
   });
@@ -509,10 +456,7 @@ export default function useSobreCMS() {
   // --------------------------------------------------
 
   async function handleTogglePublication() {
-    const nextStatus =
-        profile?.status === "PUBLICADO"
-            ? "RASCUNHO"
-            : "PUBLICADO";
+    const nextStatus = profile?.status === "PUBLICADO" ? "RASCUNHO" : "PUBLICADO";
 
     await publicationMutation.mutateAsync(nextStatus);
   }
@@ -521,11 +465,9 @@ export default function useSobreCMS() {
   // ESTADOS
   // --------------------------------------------------
 
-  const loading =
-      authLoading || (!!firebaseUid && profileQuery.isLoading);
+  const loading = authLoading || (!!firebaseUid && profileQuery.isLoading);
 
-  const saving =
-      saveMutation.isPending || publicationMutation.isPending;
+  const saving = saveMutation.isPending || publicationMutation.isPending;
 
   const published = profile?.status === "PUBLICADO";
 
@@ -563,14 +505,14 @@ export default function useSobreCMS() {
     loadingFiles: fileUrlsQuery.isLoading,
 
     errorMessage:
-        errorMessage ||
-        (profileQuery.isError
-            ? "Não foi possível carregar os dados do perfil."
-            : fileUrlsQuery.isError
-                ? "Não foi possível carregar os ficheiros do perfil."
-                : !authLoading && !firebaseUid
-                    ? "Inicia sessão para consultar e gerir o teu perfil."
-                    : ""),
+      errorMessage ||
+      (profileQuery.isError
+        ? "Não foi possível carregar os dados do perfil."
+        : fileUrlsQuery.isError
+          ? "Não foi possível carregar os ficheiros do perfil."
+          : !authLoading && !firebaseUid
+            ? "Inicia sessão para consultar e gerir o teu perfil."
+            : ""),
 
     successMessage,
 

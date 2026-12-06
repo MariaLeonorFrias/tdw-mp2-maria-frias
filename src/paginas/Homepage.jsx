@@ -15,23 +15,14 @@ function getInitials(name) {
     .join("")
     .toUpperCase();
 }
-const HERO_COLORS = [
-  "#D5B6C7",
-  "#C5D0B7",
-  "#E6C6A8",
-  "#B9CAD0",
-  "#D2C0E3",
-];
+const HERO_COLORS = ["#D5B6C7", "#C5D0B7", "#E6C6A8", "#B9CAD0", "#D2C0E3"];
 
 function getNextHeroColor() {
   const previousColor = sessionStorage.getItem("portfolioHeroColor");
 
-  const availableColors = HERO_COLORS.filter(
-      (color) => color !== previousColor
-  );
+  const availableColors = HERO_COLORS.filter((color) => color !== previousColor);
 
-  const nextColor =
-      availableColors[Math.floor(Math.random() * availableColors.length)];
+  const nextColor = availableColors[Math.floor(Math.random() * availableColors.length)];
 
   sessionStorage.setItem("portfolioHeroColor", nextColor);
 
@@ -270,11 +261,7 @@ function Homepage() {
     <main ref={pageRef} className={styles.homepage}>
       {/* HERO */}
 
-      <section
-          id="inicio"
-          className={styles.hero}
-          style={{ "--hero-cover-color": heroColor }}
-      >
+      <section id="inicio" className={styles.hero} style={{ "--hero-cover-color": heroColor }}>
         <div className={styles.heroInner}>
           <div className={styles.heroCopy} data-reveal>
             <h1 className={styles.heroTitle}>{homepage?.hero_title || "O meu portefólio."}</h1>

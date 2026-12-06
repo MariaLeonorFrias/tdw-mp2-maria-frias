@@ -1,11 +1,6 @@
-
 import { supabase } from "../supabaseService";
 
-import {
-  getPublicUrl,
-  getSignedUrl,
-  STORAGE_BUCKETS,
-} from "../storageService";
+import { getPublicUrl, getSignedUrl, STORAGE_BUCKETS } from "../storageService";
 
 // --------------------------------------------------
 // PERFIL PÚBLICO
@@ -13,11 +8,11 @@ import {
 
 export async function getPublishedProfile() {
   const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("status", "PUBLICADO")
-      .limit(1)
-      .maybeSingle();
+    .from("profiles")
+    .select("*")
+    .eq("status", "PUBLICADO")
+    .limit(1)
+    .maybeSingle();
 
   if (error) throw error;
 
@@ -25,9 +20,7 @@ export async function getPublishedProfile() {
 
   // Obter URLs dos ficheiros
   const [cvUrl] = await Promise.all([
-    data.cv_url
-        ? getSignedUrl(STORAGE_BUCKETS.PROFILE, data.cv_url)
-        : null,
+    data.cv_url ? getSignedUrl(STORAGE_BUCKETS.PROFILE, data.cv_url) : null,
   ]);
 
   return {
@@ -35,16 +28,14 @@ export async function getPublishedProfile() {
 
     // Fotografia
     profile_image_url: data.profile_image
-        ? getPublicUrl(STORAGE_BUCKETS.PROFILE, data.profile_image)
-        : null,
+      ? getPublicUrl(STORAGE_BUCKETS.PROFILE, data.profile_image)
+      : null,
 
     // Currículo
     cv_download_url: cvUrl || null,
 
     // Áreas de interesse
-    interests: Array.isArray(data.interests)
-        ? data.interests
-        : [],
+    interests: Array.isArray(data.interests) ? data.interests : [],
   };
 }
 
@@ -58,10 +49,10 @@ export async function getCMSProfile(firebaseUid) {
   }
 
   const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("firebase_uid", firebaseUid)
-      .maybeSingle();
+    .from("profiles")
+    .select("*")
+    .eq("firebase_uid", firebaseUid)
+    .maybeSingle();
 
   if (error) throw error;
 
@@ -81,13 +72,9 @@ export async function getProfileFileUrls(profile) {
   }
 
   const [imageUrl, cvUrl] = await Promise.all([
-    profile.profile_image
-        ? getSignedUrl(STORAGE_BUCKETS.PROFILE, profile.profile_image)
-        : null,
+    profile.profile_image ? getSignedUrl(STORAGE_BUCKETS.PROFILE, profile.profile_image) : null,
 
-    profile.cv_url
-        ? getSignedUrl(STORAGE_BUCKETS.PROFILE, profile.cv_url)
-        : null,
+    profile.cv_url ? getSignedUrl(STORAGE_BUCKETS.PROFILE, profile.cv_url) : null,
   ]);
 
   return {
@@ -106,10 +93,10 @@ export async function saveProfile({ firebaseUid, profileData }) {
   }
 
   const { data: existingProfile, error: lookupError } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("firebase_uid", firebaseUid)
-      .maybeSingle();
+    .from("profiles")
+    .select("id")
+    .eq("firebase_uid", firebaseUid)
+    .maybeSingle();
 
   if (lookupError) throw lookupError;
 
@@ -120,21 +107,21 @@ export async function saveProfile({ firebaseUid, profileData }) {
   };
 
   const result = existingProfile
-      ? await supabase
-          .from("profiles")
-          .update(dataToSave)
-          .eq("id", existingProfile.id)
-          .eq("firebase_uid", firebaseUid)
-          .select("*")
-          .single()
-      : await supabase
-          .from("profiles")
-          .insert({
-            ...dataToSave,
-            status: "RASCUNHO",
-          })
-          .select("*")
-          .single();
+    ? await supabase
+        .from("profiles")
+        .update(dataToSave)
+        .eq("id", existingProfile.id)
+        .eq("firebase_uid", firebaseUid)
+        .select("*")
+        .single()
+    : await supabase
+        .from("profiles")
+        .insert({
+          ...dataToSave,
+          status: "RASCUNHO",
+        })
+        .select("*")
+        .single();
 
   if (result.error) throw result.error;
 
@@ -155,53 +142,44 @@ export async function updateProfileStatus({ firebaseUid, status }) {
   }
 
   const { data, error } = await supabase
-      .from("profiles")
-      .update({
-        status,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("firebase_uid", firebaseUid)
-      .select("*")
-      .single();
+    .from("profiles")
+    .update({
+      status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("firebase_uid", firebaseUid)
+    .select("*")
+    .single();
 
   if (error) throw error;
 
   return data;
 }
 
-
 // --------------------------------------------------
 // CONSULTAR PERFIL PARA A PÁGINA SOBRE MIM
 // --------------------------------------------------
 
 export async function getProfile() {
-  const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .limit(1)
-      .maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("*").limit(1).maybeSingle();
 
   if (error) throw error;
 
   if (!data) return null;
 
   const [cvUrl] = await Promise.all([
-    data.cv_url
-        ? getSignedUrl(STORAGE_BUCKETS.PROFILE, data.cv_url)
-        : null,
+    data.cv_url ? getSignedUrl(STORAGE_BUCKETS.PROFILE, data.cv_url) : null,
   ]);
 
   return {
     ...data,
 
     profile_image_url: data.profile_image
-        ? getPublicUrl(STORAGE_BUCKETS.PROFILE, data.profile_image)
-        : null,
+      ? getPublicUrl(STORAGE_BUCKETS.PROFILE, data.profile_image)
+      : null,
 
     cv_download_url: cvUrl || null,
 
-    interests: Array.isArray(data.interests)
-        ? data.interests
-        : [],
+    interests: Array.isArray(data.interests) ? data.interests : [],
   };
 }
