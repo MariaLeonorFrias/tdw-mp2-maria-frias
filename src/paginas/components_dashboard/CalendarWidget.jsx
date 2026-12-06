@@ -46,7 +46,7 @@ function CalendarWidget() {
 
   // Autenticação Google
   const login = useGoogleLogin({
-    scope: "https://www.googleapis.com/auth/calendar.readonly",
+    scope: "https://www.googleapis.com/auth/calendar.events.readonly",
 
     onSuccess: (response) => {
       setAccessToken(response.access_token);
@@ -170,9 +170,7 @@ function CalendarWidget() {
       {/* Cabeçalho */}
       <div className="flex items-center justify-between gap-3 mb-6">
         <div>
-          <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">Organização</p>
-
-          <h2 className="text-xl font-semibold text-gray-900">O teu calendário</h2>
+          <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">Google Calendar</p>
         </div>
 
         <a
@@ -191,8 +189,6 @@ function CalendarWidget() {
           <div className="w-12 h-12 border border-gray-200 rounded-full bg-white flex items-center justify-center mb-5">
             <span className="text-xl text-gray-400">▦</span>
           </div>
-
-          <h3 className="font-medium text-gray-800">A tua agenda num só lugar.</h3>
 
           <p className="text-sm text-gray-500 mt-2 max-w-xs leading-relaxed">
             Liga a tua conta Google para consultares os teus próximos eventos.

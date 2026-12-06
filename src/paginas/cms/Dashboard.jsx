@@ -1,225 +1,306 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import CalendarWidget from "../components_dashboard/CalendarWidget";
+import { getUserLibrary } from "../../supabase/services/livrosService";
 
 function Dashboard() {
-  const statistics = [
-    {
-      label: "Projetos",
-      value: "08",
-      description: "Total de projetos",
-      icon: "▧",
-    },
-    {
-      label: "Publicados",
-      value: "05",
-      description: "Visíveis no portefólio",
-      icon: "↗",
-    },
-    {
-      label: "Experiências",
-      value: "04",
-      description: "Registos adicionados",
-      icon: "◷",
-    },
-  ];
+  const [libraryItems, setLibraryItems] = useState([]);
+  const [loadingLibrary, setLoadingLibrary] = useState(true);
+  const [libraryError, setLibraryError] = useState("");
 
-  const recentActivity = [
-    {
-      title: "Projeto atualizado",
-      category: "Projetos",
-      date: "Há 2 dias",
-      icon: "▧",
-    },
-    {
-      title: "Experiência adicionada",
-      category: "Experiências",
-      date: "Há 4 dias",
-      icon: "◷",
-    },
-    {
-      title: "Informação do perfil editada",
-      category: "Sobre",
-      date: "Há 5 dias",
-      icon: "○",
-    },
-  ];
+  useEffect(() => {
+    let active = true;
+
+    const loadLibrary = async () => {
+      try {
+        const items = await getUserLibrary();
+
+        if (active) {
+          setLibraryItems(items || []);
+        }
+      } catch (error) {
+        if (active) {
+          setLibraryError("Não foi possível carregar a biblioteca.");
+        }
+      } finally {
+        if (active) {
+          setLoadingLibrary(false);
+        }
+      }
+    };
+
+    loadLibrary();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const favoriteBooks = libraryItems.filter((book) => book.is_favorite);
 
   const quickLinks = [
     {
       number: "01",
-      title: "Gerir projetos",
-      description: "Adiciona, edita e organiza os teus projetos.",
+      title: "Projetos",
+      description: "Os teus trabalhos e projetos de portefólio.",
       path: "/cms/projetos",
-      icon: "↗",
+      color: "#CE5B5E",
+      background: "#FCEDEC",
     },
     {
       number: "02",
-      title: "Atualizar experiências",
-      description: "Mantém o teu percurso profissional atualizado.",
+      title: "Experiências",
+      description: "O teu percurso académico e profissional.",
       path: "/cms/experiencias",
-      icon: "↗",
+      color: "#879EB6",
+      background: "#EDF1F5",
     },
     {
       number: "03",
-      title: "Editar apresentação",
-      description: "Atualiza a informação do teu perfil público.",
-      path: "/cms/perfil",
-      icon: "↗",
+      title: "Biblioteca",
+      description: "Livros, referências e fontes de inspiração.",
+      path: "/cms/biblioteca",
+      color: "#92934B",
+      background: "#F3F3E8",
     },
   ];
 
   return (
-    <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
-      <div className="space-y-10">
+    <GoogleOAuthProvider clientId="249337233924-8ukjr2h1or1f2v5hmov25dpo55vcpuok.apps.googleusercontent.com">
+      <main className="w-full max-w-[1440px] mx-auto space-y-9 md:space-y-11 pb-12 text-[#2B1F19]">
         {/* HEADER */}
-        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-gray-900">
-              Dashboard<span className="text-gray-300">.</span>
-            </h1>
-          </div>
+        <header className="relative min-h-[280px] md:min-h-[320px] overflow-hidden rounded-[24px] bg-[#2B1F19] p-7 md:p-10 lg:p-12 flex flex-col justify-between">
+          <div className="absolute -right-20 -top-32 w-[390px] h-[390px] rounded-full border border-[#FFCB8F]/20 pointer-events-none" />
+          <div className="absolute -right-5 -top-16 w-[280px] h-[280px] rounded-full border border-[#CE5B5E]/40 pointer-events-none" />
+          <div className="absolute right-[12%] bottom-[-170px] w-[330px] h-[330px] rounded-full bg-[#CE5B5E]/10 pointer-events-none" />
 
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center gap-2 border border-gray-200 rounded-md px-4 py-3 text-sm text-gray-600 hover:bg-gray-50 hover:text-black transition-colors"
-          >
-            Ver portefólio público
-            <span>↗</span>
-          </Link>
-        </header>
+          <div className="absolute right-[18%] top-[25%] w-3 h-3 rounded-full bg-[#FFCB8F] opacity-80" />
+          <div className="absolute right-[10%] bottom-[25%] w-2 h-2 rounded-full bg-[#CE5B5E]" />
 
-        {/* PERFIL */}
-        <section className="border border-gray-200 rounded-xl p-6 md:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-            <div className="w-20 h-20 shrink-0 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center">
-              <span className="text-3xl text-gray-400">○</span>
-            </div>
-
-            <div className="flex-1">
-              <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">O teu perfil</p>
-
-              <h2 className="text-xl font-semibold text-gray-900">
-                A tua apresentação profissional
-              </h2>
-
-              <p className="text-sm text-gray-500 mt-2 max-w-2xl leading-relaxed">
-                Gere a tua apresentação, formação, competências e restantes informações que aparecem
-                no teu portefólio público.
-              </p>
+          {/* Topo */}
+          <div className="relative z-10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-[#CE5B5E]" />
+              <span className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-[#D9B9A6] font-medium">
+                Espaço pessoal
+              </span>
             </div>
 
             <Link
-              to="/cms/perfil"
-              className="shrink-0 inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-black transition-colors"
+              to="/"
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2.5 text-xs md:text-sm text-white hover:bg-white/10 transition-colors"
             >
-              Editar perfil
-              <span>↗</span>
+              Ver portefólio público
+              <span className="text-[#FFCB8F]">↗</span>
             </Link>
+          </div>
+
+          {/* Título */}
+          <div className="relative z-10 mt-14 max-w-2xl">
+            <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#FFCB8F] mb-4">
+              Gestão de portefólio e formação
+            </p>
+
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-tight">
+              A minha área
+              <span className="text-[#CE5B5E]">.</span>
+            </h1>
+
+            <p className="text-sm md:text-base text-[#D5C6BD] mt-4 max-w-lg leading-relaxed">
+              Organiza o teu percurso, acompanha os teus projetos e mantém num só lugar aquilo que
+              te inspira.
+            </p>
+          </div>
+        </header>
+
+        {/* CALENDÁRIO + BIBLIOTECA */}
+        <section>
+          <div className="mb-6">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#CE5B5E] font-semibold mb-2">
+              Organização pessoal
+            </p>
+
+            <h2 className="text-2xl md:text-[28px] font-semibold tracking-tight">
+              O teu espaço de trabalho
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(290px,0.8fr)] gap-5 lg:gap-6 items-stretch">
+            {/* CALENDÁRIO */}
+            <div className="min-w-0">
+              <div className="h-full rounded-[20px] border border-[#EDE7E1] bg-white p-3 md:p-5 shadow-sm">
+                <div className="flex items-center justify-between px-2 pt-1 mb-3">
+                  <div>
+                    <h3 className="text-lg font-semibold text-[#2B1F19]">Calendário</h3>
+                    <p className="text-xs text-[#9A8B80] mt-1">Os teus compromissos e eventos.</p>
+                  </div>
+
+                  <span className="w-9 h-9 rounded-full bg-[#FCEDEC] flex items-center justify-center text-[#CE5B5E] text-lg">
+                    ◷
+                  </span>
+                </div>
+
+                <CalendarWidget />
+              </div>
+            </div>
+
+            {/* BIBLIOTECA */}
+            <div className="min-w-0">
+              <div className="h-full flex flex-col rounded-[20px] border border-[#EDE7E1] bg-[#FFF9F2] p-6 md:p-7 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#92934B] font-semibold mb-2">
+                      Inspiração & conhecimento
+                    </p>
+
+                    <h3 className="text-xl font-semibold text-[#2B1F19]">A minha biblioteca</h3>
+
+                    <p className="text-sm text-[#897B72] mt-2 leading-relaxed">
+                      Livros e referências que guardo para a minha aprendizagem.
+                    </p>
+                  </div>
+
+                  <div className="w-10 h-10 rounded-full bg-[#F3E5D5] flex items-center justify-center shrink-0">
+                    <span className="text-xl text-[#CE5B5E]">⌑</span>
+                  </div>
+                </div>
+
+                {/* CONTADORES */}
+                <div className="grid grid-cols-2 gap-4 mt-8 mb-7">
+                  <div className="rounded-xl bg-white/80 p-4">
+                    <p className="text-3xl font-semibold text-[#2B1F19]">
+                      {loadingLibrary ? "—" : libraryItems.length}
+                    </p>
+                    <p className="text-xs text-[#9A8B80] mt-1">Livros guardados</p>
+                  </div>
+
+                  <div className="rounded-xl bg-[#FCEDEC] p-4">
+                    <p className="text-3xl font-semibold text-[#CE5B5E]">
+                      {loadingLibrary ? "—" : favoriteBooks.length}
+                    </p>
+                    <p className="text-xs text-[#9A8B80] mt-1">Favoritos</p>
+                  </div>
+                </div>
+
+                {/* FAVORITOS */}
+                <div className="flex-1">
+                  <p className="text-xs font-medium text-[#897B72] mb-4">Os teus favoritos</p>
+
+                  {loadingLibrary ? (
+                    <div className="h-28 flex items-center justify-center text-sm text-[#9A8B80]">
+                      A carregar biblioteca...
+                    </div>
+                  ) : libraryError ? (
+                    <p className="text-xs text-[#CE5B5E] py-5">{libraryError}</p>
+                  ) : favoriteBooks.length > 0 ? (
+                    <div className="flex flex-wrap items-start gap-3">
+                      {favoriteBooks.slice(0, 4).map((book) => (
+                        <div
+                          key={book.id}
+                          className="w-[58px] h-[86px] md:w-[64px] md:h-[96px] rounded-lg overflow-hidden bg-white shadow-sm border border-[#EDE7E1]"
+                          title={book.title}
+                        >
+                          {book.thumbnail ? (
+                            <img
+                              src={book.thumbnail}
+                              alt={`Capa de ${book.title}`}
+                              className="w-full h-full object-contain"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[#B6A99F] text-[10px] text-center p-1">
+                              Sem capa
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      {favoriteBooks.length > 4 && (
+                        <div className="w-[58px] h-[86px] md:w-[64px] md:h-[96px] rounded-lg bg-[#F3E5D5] flex items-center justify-center">
+                          <span className="text-sm font-semibold text-[#CE5B5E]">
+                            +{favoriteBooks.length - 4}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="py-6 px-4 rounded-xl bg-white/80 border border-dashed border-[#E6D9CC] text-center">
+                      <span className="text-2xl text-[#CE5B5E]">♡</span>
+                      <p className="text-sm text-[#6F5C50] mt-2">
+                        Ainda não tens livros favoritos.
+                      </p>
+                      <p className="text-xs text-[#A99B91] mt-1">
+                        Guarda os teus livros preferidos na biblioteca.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* LINK PARA A BIBLIOTECA */}
+                <Link
+                  to="/cms/biblioteca"
+                  className="flex items-center justify-between border-t border-[#E6D9CC] mt-7 pt-5 text-sm font-semibold text-[#2B1F19] hover:text-[#CE5B5E] transition-colors group"
+                >
+                  Consultar biblioteca
+                  <span className="group-hover:translate-x-1 transition-transform text-[#CE5B5E]">
+                    →
+                  </span>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* VISÃO GERAL */}
+        {/* ATALHOS */}
         <section>
-          <div className="flex items-end justify-between mb-5">
-            <div>
-              <h2 className="text-xl font-semibold">O teu portefólio</h2>
-            </div>
+          <div className="mb-6">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#CE5B5E] font-semibold mb-2">
+              Gestão do percurso
+            </p>
 
-            <span className="text-xs text-gray-400">Indicadores gerais</span>
+            <h2 className="text-2xl md:text-[28px] font-semibold tracking-tight">
+              Continua o teu trabalho
+            </h2>
+
+            <p className="text-sm text-[#897B72] mt-2">
+              Acede rapidamente às diferentes áreas do teu espaço.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {statistics.map((item) => (
-              <div
-                key={item.label}
-                className="border border-gray-200 rounded-xl p-6 hover:border-gray-300 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-gray-500">{item.label}</p>
-                  <span className="text-gray-400 text-lg">{item.icon}</span>
-                </div>
-
-                <p className="text-4xl font-semibold tracking-tight mt-5 text-gray-900">
-                  {item.value}
-                </p>
-
-                <p className="text-xs text-gray-400 mt-3">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ORGANIZAÇÃO */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* CALENDÁRIO */}
-          <CalendarWidget />
-
-          {/* ATIVIDADE RECENTE */}
-          <div className="border border-gray-200 rounded-xl p-6">
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">Histórico</p>
-                <h2 className="text-xl font-semibold">Atividade recente</h2>
-              </div>
-
-              <span className="text-xs text-gray-400">Últimas atualizações</span>
-            </div>
-
-            <div className="divide-y divide-gray-100">
-              {recentActivity.map((activity, index) => (
-                <div key={index} className="py-5 flex items-center gap-4">
-                  <div className="w-10 h-10 shrink-0 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-500">
-                    {activity.icon}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800">{activity.title}</p>
-                    <p className="text-xs text-gray-400 mt-1">{activity.category}</p>
-                  </div>
-
-                  <span className="text-xs text-gray-400 whitespace-nowrap">{activity.date}</span>
-                </div>
-              ))}
-            </div>
-
-            <p className="text-xs text-gray-400 mt-5">
-              O histórico será atualizado automaticamente.
-            </p>
-          </div>
-        </section>
-
-        {/* ACESSO RÁPIDO */}
-        <section>
-          <div className="mb-5">
-            <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">Atalhos</p>
-            <h2 className="text-xl font-semibold">Continua o teu trabalho</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {quickLinks.map((item) => (
               <Link
                 key={item.number}
                 to={item.path}
-                className="group border border-gray-200 rounded-xl p-6 hover:bg-gray-50 transition-colors"
+                className="group min-w-0 flex items-center gap-4 rounded-[18px] border border-[#EDE7E1] bg-white p-5 md:p-6 hover:border-[#D9C9BD] hover:shadow-md hover:-translate-y-1 transition-all duration-200"
               >
-                <div className="flex justify-between items-center mb-8">
-                  <span className="text-xs text-gray-400">{item.number}</span>
-
-                  <span className="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition-all">
-                    {item.icon}
-                  </span>
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-sm font-semibold"
+                  style={{
+                    backgroundColor: item.background,
+                    color: item.color,
+                  }}
+                >
+                  {item.number}
                 </div>
 
-                <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm font-semibold text-[#2B1F19]">{item.title}</h3>
 
-                <p className="text-sm text-gray-500 mt-2 leading-relaxed">{item.description}</p>
+                  <p className="text-xs text-[#9A8B80] mt-1 leading-relaxed">{item.description}</p>
+                </div>
+
+                <span
+                  className="text-lg group-hover:translate-x-1 transition-transform shrink-0"
+                  style={{ color: item.color }}
+                >
+                  →
+                </span>
               </Link>
             ))}
           </div>
         </section>
-      </div>
+      </main>
     </GoogleOAuthProvider>
   );
 }
