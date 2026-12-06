@@ -27,7 +27,7 @@ export function useHomepageData() {
 
       const results = await Promise.allSettled([
         getPublishedHomepage(),
-        getFeaturedProjects(3),
+        getFeaturedProjects(4),
         getPublishedExperiences(3),
         getPublishedProfile(),
       ]);
