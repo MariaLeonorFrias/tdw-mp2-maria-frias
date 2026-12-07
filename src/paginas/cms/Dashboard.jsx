@@ -67,7 +67,7 @@ function Dashboard() {
   ];
 
   return (
-    <GoogleOAuthProvider clientId="249337233924-8ukjr2h1or1f2v5hmov25dpo55vcpuok.apps.googleusercontent.com">
+    <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
       <main className="w-full max-w-[1440px] mx-auto space-y-9 md:space-y-11 pb-12 text-[#2B1F19]">
         {/* HEADER */}
         <header className="relative min-h-[280px] md:min-h-[320px] overflow-hidden rounded-[24px] bg-[#2B1F19] p-7 md:p-10 lg:p-12 flex flex-col justify-between">
