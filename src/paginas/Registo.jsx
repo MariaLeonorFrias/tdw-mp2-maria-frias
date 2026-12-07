@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -9,6 +10,7 @@ import {
 } from "firebase/auth";
 
 import { auth } from "../firebase/Firebaseconfig.js";
+import styles from "./AuthPages.module.css";
 
 function Registo() {
   const [nome, setNome] = useState("");
@@ -16,6 +18,7 @@ function Registo() {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [aRegistar, setARegistar] = useState(false);
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   const navigate = useNavigate();
 
@@ -27,15 +30,18 @@ function Registo() {
     setARegistar(true);
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+      const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          senha
+      );
 
       await updateProfile(userCredential.user, {
-        displayName: nome,
+        displayName: nome.trim(),
       });
 
       console.log("Conta criada com sucesso!");
 
-      // A conta foi criada.
       // O perfil profissional será preenchido posteriormente no CMS.
       await auth.signOut();
 
@@ -67,7 +73,6 @@ function Registo() {
 
       await signInWithPopup(auth, provider);
 
-      // O utilizador fica autenticado através do Firebase.
       navigate("/");
     } catch (error) {
       console.error("Erro na autenticação Google:", error);
@@ -79,82 +84,160 @@ function Registo() {
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-blue-50 py-20">
-      <div className="bg-white p-10 rounded-3xl w-full max-w-md shadow-2xl border border-gray-100">
-        <h2 className="text-3xl text-green-600 font-bold mb-2">Criar conta</h2>
+      <main className={styles.authPage}>
+        {/* PAINEL VISUAL */}
 
-        <p className="text-gray-500 mb-6">
-          Cria a tua conta para começares a utilizar o Career Hub.
-        </p>
-
-        {erro && <div className="mb-4 text-red-500 text-sm">{erro}</div>}
-
-        <form className="space-y-4" onSubmit={handleRegisto}>
-          <input
-            type="text"
-            placeholder="Nome completo"
-            required
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            className="w-full px-4 py-3 border rounded-lg bg-gray-50"
-            autoComplete="name"
-          />
-
-          <input
-            type="email"
-            placeholder="Email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 border rounded-lg bg-gray-50"
-            autoComplete="email"
-          />
-
-          <input
-            type="password"
-            placeholder="Palavra-passe"
-            required
-            minLength={6}
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            className="w-full px-4 py-3 border rounded-lg bg-gray-50"
-            autoComplete="new-password"
-          />
-
-          <button
-            type="submit"
-            disabled={aRegistar}
-            className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold py-3 rounded-full hover:shadow-xl transition-all disabled:opacity-50"
-          >
-            {aRegistar ? "A criar conta..." : "Criar conta"}
-          </button>
-        </form>
-
-        <div className="my-6 flex items-center justify-between">
-          <span className="block h-px bg-gray-200 w-2/5"></span>
-          <span className="text-gray-400 text-sm">ou</span>
-          <span className="block h-px bg-gray-200 w-2/5"></span>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={aRegistar}
-          className="w-full flex gap-3 items-center justify-center bg-white border py-3 rounded-full hover:shadow-xl transition-all font-semibold text-gray-700 disabled:opacity-50"
-        >
-          <img src="/imagens/google_icon-PNG.png" alt="Google" className="w-5 h-5" />
-          Registar com Google
-        </button>
-
-        <div className="text-center mt-6">
-          <span className="text-gray-500">Já tens conta? </span>
-
-          <Link to="/login" className="text-green-600 font-semibold hover:underline">
-            Entrar
+        <section className={styles.authVisual}>
+          <Link to="/" className={styles.authBrand}>
+            PORTFÓLIO<span>.</span>
           </Link>
-        </div>
-      </div>
-    </section>
+
+          <div className={styles.authVisualContent}>
+            <p className={styles.authVisualEyebrow}>
+              Um novo começo / Área reservada
+            </p>
+
+            <h1 className={styles.authVisualTitle}>
+              Organiza ideias.
+              <br />
+              Constrói o teu <span>futuro.</span>
+            </h1>
+
+
+
+            <span className={styles.authVisualMark} aria-hidden="true">
+            ✳
+          </span>
+          </div>
+
+          <div className={styles.authVisualFooter}>
+            <span>Career Hub</span>
+            <span>Gestão pessoal & profissional</span>
+          </div>
+        </section>
+
+        {/* FORMULÁRIO */}
+
+        <section className={styles.authPanel}>
+          <div className={styles.authFormContainer}>
+            <Link to="/" className={styles.authBackLink}>
+              <span aria-hidden="true">←</span>
+              Voltar à Homepage
+            </Link>
+
+            <p className={styles.authEyebrow}>Começa por aqui</p>
+
+            <h2 className={styles.authTitle}>Criar conta.</h2>
+
+            <p className={styles.authDescription}>
+              Preenche os teus dados para criares o teu acesso à área pessoal.
+            </p>
+
+            {erro && (
+                <div className={styles.authError} role="alert">
+                  {erro}
+                </div>
+            )}
+
+            <form className={styles.authForm} onSubmit={handleRegisto}>
+              <div className={styles.authField}>
+                <label className={styles.authLabel} htmlFor="register-name">
+                  Nome completo
+                </label>
+
+                <input
+                    id="register-name"
+                    type="text"
+                    placeholder="O teu nome"
+                    required
+                    autoComplete="name"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    className={styles.authInput}
+                />
+              </div>
+
+              <div className={styles.authField}>
+                <label className={styles.authLabel} htmlFor="register-email">
+                  Endereço de email
+                </label>
+
+                <input
+                    id="register-email"
+                    type="email"
+                    placeholder="exemplo@email.com"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={styles.authInput}
+                />
+              </div>
+
+              <div className={styles.authField}>
+                <label className={styles.authLabel} htmlFor="register-password">
+                  Palavra-passe
+                </label>
+
+                <div className={styles.authInputWrapper}>
+                  <input
+                      id="register-password"
+                      type={mostrarSenha ? "text" : "password"}
+                      placeholder="Mínimo de 6 caracteres"
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      value={senha}
+                      onChange={(e) => setSenha(e.target.value)}
+                      className={`${styles.authInput} ${styles.authInputPassword}`}
+                  />
+
+                  <button
+                      type="button"
+                      className={styles.authPasswordToggle}
+                      onClick={() => setMostrarSenha(!mostrarSenha)}
+                      aria-label={
+                        mostrarSenha
+                            ? "Ocultar palavra-passe"
+                            : "Mostrar palavra-passe"
+                      }
+                  >
+                    {mostrarSenha ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                  type="submit"
+                  disabled={aRegistar}
+                  className={styles.authSubmit}
+              >
+                <span>{aRegistar ? "A criar conta..." : "Criar conta"}</span>
+                <span className={styles.authSubmitArrow} aria-hidden="true">
+                ↗
+              </span>
+              </button>
+            </form>
+
+            <div className={styles.authSeparator}>ou continua com</div>
+
+            <button
+                type="button"
+                onClick={handleGoogle}
+                disabled={aRegistar}
+                className={styles.authGoogle}
+            >
+              <img src="/imagens/google_icon-PNG.png" alt="" />
+              Registar com Google
+            </button>
+
+            <p className={styles.authSwitch}>
+              Já tens conta?
+              <Link to="/login">Entrar</Link>
+            </p>
+          </div>
+        </section>
+      </main>
   );
 }
 
