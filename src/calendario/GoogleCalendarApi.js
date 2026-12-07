@@ -27,8 +27,6 @@ export async function initGoogleApi() {
 
 console.log("Google Calendar Client ID:", CLIENT_ID);
 
-
-
 // 2. Autenticação Google
 export async function signInCalendar() {
   return new Promise((resolve, reject) => {
