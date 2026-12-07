@@ -40,7 +40,7 @@ export function useHomepageData() {
     enabled: !!profileId,
   });
 
-  // Reunir os erros individuais
+  // Erros individuais
   const errors = {
     ...(homepageQuery.error && {
       homepage: homepageQuery.error,
@@ -59,13 +59,12 @@ export function useHomepageData() {
     }),
   };
 
-  // Estado de carregamento inicial
-  const loading =
-    homepageQuery.isLoading ||
-    projectsQuery.isLoading ||
-    experiencesQuery.isLoading ||
-    profileQuery.isLoading ||
-    (!!profileId && socialLinksQuery.isLoading);
+  // Estados de carregamento individuais
+  const homepageLoading = homepageQuery.isLoading;
+  const projectsLoading = projectsQuery.isLoading;
+  const experiencesLoading = experiencesQuery.isLoading;
+  const profileLoading = profileQuery.isLoading;
+  const socialLinksLoading = socialLinksQuery.isLoading;
 
   return {
     homepage: homepageQuery.data ?? null,
@@ -73,7 +72,13 @@ export function useHomepageData() {
     experiences: experiencesQuery.data ?? [],
     profile: profileQuery.data ?? null,
     socialLinks: socialLinksQuery.data ?? [],
+
     errors,
-    loading,
+
+    homepageLoading,
+    projectsLoading,
+    experiencesLoading,
+    profileLoading,
+    socialLinksLoading,
   };
 }

@@ -15,6 +15,7 @@ function getInitials(name) {
     .join("")
     .toUpperCase();
 }
+
 const HERO_COLORS = ["#D5B6C7", "#C5D0B7", "#E6C6A8", "#B9CAD0", "#D2C0E3"];
 
 function getNextHeroColor() {
@@ -28,6 +29,7 @@ function getNextHeroColor() {
 
   return nextColor;
 }
+
 function SectionHeading({ number, label, title, description, linkTo, linkLabel }) {
   return (
     <div className={styles.sectionHeading} data-reveal>
@@ -105,7 +107,7 @@ function ExperiencesSection({ experiences, error, loading }) {
             ))}
           </div>
         ) : error ? (
-          <p className={styles.stateMessage} role="status">
+          <p className={styles.stateMessage} role="alert">
             Não foi possível carregar as experiências.
           </p>
         ) : (
@@ -120,7 +122,8 @@ function ExperiencesSection({ experiences, error, loading }) {
    ABOUT SECTION
 ---------------------------------- */
 
-function AboutSection({ profile, homepage, socialLinks, error, loading }) {
+function AboutSection({ profile, homepage, socialLinks, error, homepageLoading, profileLoading }) {
+  const loading = homepageLoading || profileLoading;
   const introduction = homepage?.introduction || profile?.biography;
 
   return (
@@ -153,9 +156,7 @@ function AboutSection({ profile, homepage, socialLinks, error, loading }) {
             <p className={styles.eyebrow}>Um pouco sobre mim</p>
 
             <h2 className={styles.aboutTitle}>
-              {loading ? (
-                "Em construção."
-              ) : profile?.full_name ? (
+              {profile?.full_name ? (
                 <>
                   Olá, sou <span>{profile.full_name}.</span>
                 </>
@@ -168,10 +169,13 @@ function AboutSection({ profile, homepage, socialLinks, error, loading }) {
               <p className={styles.professionalTitle}>{profile.professional_title}</p>
             )}
 
-            <div className={styles.biography}>
-              {loading
-                ? "A carregar apresentação..."
-                : introduction || (error ? "Não foi possível carregar a apresentação." : "")}
+            <div className={styles.biography} aria-busy={loading}>
+              {introduction ||
+                (loading
+                  ? "A preparar apresentação..."
+                  : error
+                    ? "Não foi possível carregar a apresentação."
+                    : "")}
             </div>
 
             <div className={styles.aboutLinks}>
@@ -215,8 +219,18 @@ function AboutSection({ profile, homepage, socialLinks, error, loading }) {
 ---------------------------------- */
 
 function Homepage() {
-  const { homepage, projects, experiences, profile, socialLinks, errors, loading } =
-    useHomepageData();
+  const {
+    homepage,
+    projects,
+    experiences,
+    profile,
+    socialLinks,
+    errors,
+    homepageLoading,
+    projectsLoading,
+    experiencesLoading,
+    profileLoading,
+  } = useHomepageData();
 
   const pageRef = useRef(null);
   const [heroColor] = useState(getNextHeroColor);
@@ -318,11 +332,15 @@ function Homepage() {
 
       {/* PROJECTS */}
 
-      <ProjectsSection projects={projects} error={errors.projects} loading={loading} />
+      <ProjectsSection projects={projects} error={errors.projects} loading={projectsLoading} />
 
       {/* EXPERIENCES */}
 
-      <ExperiencesSection experiences={experiences} error={errors.experiences} loading={loading} />
+      <ExperiencesSection
+        experiences={experiences}
+        error={errors.experiences}
+        loading={experiencesLoading}
+      />
 
       {/* ABOUT */}
 
@@ -330,8 +348,9 @@ function Homepage() {
         profile={profile}
         homepage={homepage}
         socialLinks={socialLinks}
-        error={errors.profile}
-        loading={loading}
+        error={errors.profile || errors.homepage}
+        homepageLoading={homepageLoading}
+        profileLoading={profileLoading}
       />
 
       {/* CONTACT */}

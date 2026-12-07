@@ -11,6 +11,7 @@ import {
 
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase/Firebaseconfig";
+import LoadingScreen from "./paginas/componentes_gerais/LoadingScreen";
 
 const CMSLayout = lazy(() => import("./paginas/cms/CMSLayout"));
 const Navbar = lazy(() => import("./paginas/Navbar.jsx"));
@@ -151,11 +152,7 @@ function App() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>A carregar Career Hub...</p>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   const isAuthorized = user && CMS_ALLOWED_UIDS.includes(user.uid);
@@ -166,13 +163,7 @@ function App() {
         {/* Repor scroll ao mudar de página */}
         <ScrollToTop />
 
-        <Suspense
-          fallback={
-            <div className="min-h-[60vh] flex items-center justify-center" role="status">
-              A carregar página...
-            </div>
-          }
-        >
+        <Suspense fallback={<LoadingScreen />}>
           <Routes>
             <Route
               element={

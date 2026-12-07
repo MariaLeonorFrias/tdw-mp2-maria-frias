@@ -1385,7 +1385,8 @@
   transform: none;
 }
 
-/* Featured projects: duplicated visual groups make the CSS marquee seamless. */
+/* FEATURED PROJECTS CAROUSEL */
+
 .projectMarquee {
   width: 100%;
   overflow: hidden;
@@ -1400,7 +1401,7 @@
 .projectTrack {
   display: flex;
   width: max-content;
-  animation: featuredProjectsMarquee 90s linear infinite;
+  animation: featuredProjectsMarquee 45s linear infinite;
   will-change: transform;
 }
 
@@ -1409,16 +1410,17 @@
   will-change: auto;
 }
 
+/* Pausa apenas quando o utilizador interage com o carrossel */
 .projectMarquee:hover .projectTrack,
 .projectMarquee:focus-within .projectTrack {
   animation-play-state: paused;
 }
 
+/* Cada sequência tem exatamente a mesma estrutura */
 .projectSequence {
   display: flex;
   flex: 0 0 auto;
   align-items: flex-start;
-  gap: 24px;
   padding-right: 24px;
 }
 
@@ -1436,15 +1438,18 @@
   min-width: 0;
 }
 
+/* Percorre a primeira sequência e passa para a duplicada */
 @keyframes featuredProjectsMarquee {
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-50%);
   }
 }
 
+/* Tablet e mobile */
 @media (max-width: 700px) {
   .projectSet .projectCard {
     flex-basis: min(82vw, 360px);
@@ -1452,16 +1457,18 @@
   }
 }
 
+/* Acessibilidade */
 @media (prefers-reduced-motion: reduce) {
   .projectMarquee {
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: thin;
   }
-
   .projectTrack {
-    animation: none !important;
-    will-change: auto;
+    display: flex;
+    width: max-content;
+    animation: featuredProjectsMarquee 25s linear infinite;
+    will-change: transform;
   }
 
   .projectSequenceDuplicate {

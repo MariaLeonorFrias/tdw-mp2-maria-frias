@@ -1,20 +1,18 @@
 import { render, screen } from "@testing-library/react";
-import App from "./App";
-import { onAuthStateChanged } from "firebase/auth";
+import LoadingScreen from "./paginas/componentes_gerais/LoadingScreen";
 
-jest.mock("firebase/auth", () => ({
-  onAuthStateChanged: jest.fn(),
-  signOut: jest.fn(),
-}));
+test("apresenta o ecrã de carregamento inicial", () => {
+  render(<LoadingScreen />);
 
-jest.mock("./firebase/Firebaseconfig", () => ({
-  auth: {},
-}));
+  expect(
+    screen.getByRole("status", {
+      name: "A carregar Career Hub",
+    })
+  ).toBeInTheDocument();
 
-test("apresenta o estado de carregamento inicial", () => {
-  onAuthStateChanged.mockReturnValue(() => {});
-
-  render(<App />);
-
-  expect(screen.getByText("A carregar Career Hub...")).toBeInTheDocument();
+  expect(
+    screen.getByRole("img", {
+      name: "Career Hub",
+    })
+  ).toBeInTheDocument();
 });

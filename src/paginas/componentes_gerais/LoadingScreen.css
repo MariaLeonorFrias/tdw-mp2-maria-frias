@@ -1,0 +1,59 @@
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  background: #321e11;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.loading-logo-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 180px;
+  max-width: 55vw;
+
+  animation: logoFade 1.9s ease-in-out infinite;
+}
+
+.loading-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@keyframes logoFade {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.98);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0.35;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-logo-wrapper {
+    animation: logoFade 3.8s ease-in-out infinite;
+    opacity: 1;
+  }
+}

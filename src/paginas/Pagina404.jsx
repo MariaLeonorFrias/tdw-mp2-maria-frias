@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ASSETS } from "../supabase/assets.js";
+
 export default function Pagina404({
   message = "Esta página ainda está em desenvolvimento ou não existe.",
   buttonText = "Voltar à Homepage",
@@ -9,8 +10,12 @@ export default function Pagina404({
   return (
     <main className="min-h-[75vh] flex flex-col items-center justify-center px-6 py-16 text-center">
       {/* Logótipo */}
-      <Link to="/" className="mb-12">
-        <img src={ASSETS.logo} alt="MLF Portefólio" />
+      <Link to="/" className="mb-12 inline-flex items-center justify-center">
+        <img
+          src={ASSETS.logo}
+          alt="MLF Portefólio"
+          className="w-24 h-auto max-h-20 object-contain"
+        />
       </Link>
 
       {/* Conteúdo */}
