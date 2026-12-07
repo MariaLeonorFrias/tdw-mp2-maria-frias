@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -30,11 +29,7 @@ function Registo() {
     setARegistar(true);
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          senha
-      );
+      const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
 
       await updateProfile(userCredential.user, {
         displayName: nome.trim(),
@@ -84,160 +79,148 @@ function Registo() {
   };
 
   return (
-      <main className={styles.authPage}>
-        {/* PAINEL VISUAL */}
+    <main className={styles.authPage}>
+      {/* PAINEL VISUAL */}
 
-        <section className={styles.authVisual}>
-          <Link to="/" className={styles.authBrand}>
-            PORTFÓLIO<span>.</span>
-          </Link>
+      <section className={styles.authVisual}>
+        <Link to="/" className={styles.authBrand}>
+          PORTFÓLIO<span>.</span>
+        </Link>
 
-          <div className={styles.authVisualContent}>
-            <p className={styles.authVisualEyebrow}>
-              Um novo começo / Área reservada
-            </p>
+        <div className={styles.authVisualContent}>
+          <p className={styles.authVisualEyebrow}>Um novo começo / Área reservada</p>
 
-            <h1 className={styles.authVisualTitle}>
-              Organiza ideias.
-              <br />
-              Constrói o teu <span>futuro.</span>
-            </h1>
+          <h1 className={styles.authVisualTitle}>
+            Organiza ideias.
+            <br />
+            Constrói o teu <span>futuro.</span>
+          </h1>
 
-
-
-            <span className={styles.authVisualMark} aria-hidden="true">
+          <span className={styles.authVisualMark} aria-hidden="true">
             ✳
           </span>
-          </div>
+        </div>
 
-          <div className={styles.authVisualFooter}>
-            <span>Career Hub</span>
-            <span>Gestão pessoal & profissional</span>
-          </div>
-        </section>
+        <div className={styles.authVisualFooter}>
+          <span>Career Hub</span>
+          <span>Gestão pessoal & profissional</span>
+        </div>
+      </section>
 
-        {/* FORMULÁRIO */}
+      {/* FORMULÁRIO */}
 
-        <section className={styles.authPanel}>
-          <div className={styles.authFormContainer}>
-            <Link to="/" className={styles.authBackLink}>
-              <span aria-hidden="true">←</span>
-              Voltar à Homepage
-            </Link>
+      <section className={styles.authPanel}>
+        <div className={styles.authFormContainer}>
+          <Link to="/" className={styles.authBackLink}>
+            <span aria-hidden="true">←</span>
+            Voltar à Homepage
+          </Link>
 
-            <p className={styles.authEyebrow}>Começa por aqui</p>
+          <p className={styles.authEyebrow}>Começa por aqui</p>
 
-            <h2 className={styles.authTitle}>Criar conta.</h2>
+          <h2 className={styles.authTitle}>Criar conta.</h2>
 
-            <p className={styles.authDescription}>
-              Preenche os teus dados para criares o teu acesso à área pessoal.
-            </p>
+          <p className={styles.authDescription}>
+            Preenche os teus dados para criares o teu acesso à área pessoal.
+          </p>
 
-            {erro && (
-                <div className={styles.authError} role="alert">
-                  {erro}
-                </div>
-            )}
+          {erro && (
+            <div className={styles.authError} role="alert">
+              {erro}
+            </div>
+          )}
 
-            <form className={styles.authForm} onSubmit={handleRegisto}>
-              <div className={styles.authField}>
-                <label className={styles.authLabel} htmlFor="register-name">
-                  Nome completo
-                </label>
+          <form className={styles.authForm} onSubmit={handleRegisto}>
+            <div className={styles.authField}>
+              <label className={styles.authLabel} htmlFor="register-name">
+                Nome completo
+              </label>
 
+              <input
+                id="register-name"
+                type="text"
+                placeholder="O teu nome"
+                required
+                autoComplete="name"
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                className={styles.authInput}
+              />
+            </div>
+
+            <div className={styles.authField}>
+              <label className={styles.authLabel} htmlFor="register-email">
+                Endereço de email
+              </label>
+
+              <input
+                id="register-email"
+                type="email"
+                placeholder="exemplo@email.com"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={styles.authInput}
+              />
+            </div>
+
+            <div className={styles.authField}>
+              <label className={styles.authLabel} htmlFor="register-password">
+                Palavra-passe
+              </label>
+
+              <div className={styles.authInputWrapper}>
                 <input
-                    id="register-name"
-                    type="text"
-                    placeholder="O teu nome"
-                    required
-                    autoComplete="name"
-                    value={nome}
-                    onChange={(e) => setNome(e.target.value)}
-                    className={styles.authInput}
+                  id="register-password"
+                  type={mostrarSenha ? "text" : "password"}
+                  placeholder="Mínimo de 6 caracteres"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                  className={`${styles.authInput} ${styles.authInputPassword}`}
                 />
+
+                <button
+                  type="button"
+                  className={styles.authPasswordToggle}
+                  onClick={() => setMostrarSenha(!mostrarSenha)}
+                  aria-label={mostrarSenha ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
+                >
+                  {mostrarSenha ? "Ocultar" : "Mostrar"}
+                </button>
               </div>
+            </div>
 
-              <div className={styles.authField}>
-                <label className={styles.authLabel} htmlFor="register-email">
-                  Endereço de email
-                </label>
-
-                <input
-                    id="register-email"
-                    type="email"
-                    placeholder="exemplo@email.com"
-                    required
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={styles.authInput}
-                />
-              </div>
-
-              <div className={styles.authField}>
-                <label className={styles.authLabel} htmlFor="register-password">
-                  Palavra-passe
-                </label>
-
-                <div className={styles.authInputWrapper}>
-                  <input
-                      id="register-password"
-                      type={mostrarSenha ? "text" : "password"}
-                      placeholder="Mínimo de 6 caracteres"
-                      required
-                      minLength={6}
-                      autoComplete="new-password"
-                      value={senha}
-                      onChange={(e) => setSenha(e.target.value)}
-                      className={`${styles.authInput} ${styles.authInputPassword}`}
-                  />
-
-                  <button
-                      type="button"
-                      className={styles.authPasswordToggle}
-                      onClick={() => setMostrarSenha(!mostrarSenha)}
-                      aria-label={
-                        mostrarSenha
-                            ? "Ocultar palavra-passe"
-                            : "Mostrar palavra-passe"
-                      }
-                  >
-                    {mostrarSenha ? "Ocultar" : "Mostrar"}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                  type="submit"
-                  disabled={aRegistar}
-                  className={styles.authSubmit}
-              >
-                <span>{aRegistar ? "A criar conta..." : "Criar conta"}</span>
-                <span className={styles.authSubmitArrow} aria-hidden="true">
+            <button type="submit" disabled={aRegistar} className={styles.authSubmit}>
+              <span>{aRegistar ? "A criar conta..." : "Criar conta"}</span>
+              <span className={styles.authSubmitArrow} aria-hidden="true">
                 ↗
               </span>
-              </button>
-            </form>
-
-            <div className={styles.authSeparator}>ou continua com</div>
-
-            <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={aRegistar}
-                className={styles.authGoogle}
-            >
-              <img src="/imagens/google_icon-PNG.png" alt="" />
-              Registar com Google
             </button>
+          </form>
 
-            <p className={styles.authSwitch}>
-              Já tens conta?
-              <Link to="/login">Entrar</Link>
-            </p>
-          </div>
-        </section>
-      </main>
+          <div className={styles.authSeparator}>ou continua com</div>
+
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={aRegistar}
+            className={styles.authGoogle}
+          >
+            <img src="/imagens/google_icon-PNG.png" alt="" />
+            Registar com Google
+          </button>
+
+          <p className={styles.authSwitch}>
+            Já tens conta?
+            <Link to="/login">Entrar</Link>
+          </p>
+        </div>
+      </section>
+    </main>
   );
 }
 
