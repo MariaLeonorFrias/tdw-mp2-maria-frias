@@ -25,7 +25,8 @@ export async function initGoogleApi() {
   console.log("Google Calendar pronto!");
 }
 
-console.log("Google Calendar Client ID:", CLIENT_ID);git status
+console.log("Google Calendar Client ID:", CLIENT_ID);
+
 
 
 // 2. Autenticação Google
