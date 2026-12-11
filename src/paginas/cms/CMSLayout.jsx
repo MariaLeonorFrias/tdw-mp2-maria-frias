@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import CMSNavbar from "./CMSNavbar";
 import styles from "../cms_css/CMSLayout.module.css";
@@ -9,10 +9,21 @@ function CMSLayout({ onLogout, user }) {
   const [manualClosed, setManualClosed] = useState(false);
 
   const location = useLocation();
+  const mainRef = useRef(null);
 
   const isSobreProjeto = location.pathname === "/cms/sobre-projeto";
 
   const sidebarOpen = sidebarPinned || (sidebarHovered && !manualClosed);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "instant",
+      });
+    }
+  }, [location.pathname]);
 
   const handleMouseEnter = () => {
     setSidebarHovered(true);
@@ -44,7 +55,7 @@ function CMSLayout({ onLogout, user }) {
         onMouseLeave={handleMouseLeave}
       />
 
-      <main className={styles.main}>
+      <main ref={mainRef} className={styles.main}>
         <div className={`${styles.content} ${isSobreProjeto ? styles.fullPageContent : ""}`}>
           <Outlet />
         </div>
