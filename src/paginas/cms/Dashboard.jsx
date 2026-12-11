@@ -58,9 +58,9 @@ function Dashboard() {
     },
     {
       number: "03",
-      title: "Biblioteca",
-      description: "Livros, referências e fontes de inspiração.",
-      path: "/cms/biblioteca",
+      title: "Sobre Mim",
+      description: "Dados Pessoais, CV",
+      path: "/cms/sobre",
       color: "#92934B",
       background: "#F3F3E8",
     },
@@ -129,20 +129,7 @@ function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(290px,0.8fr)] gap-5 lg:gap-6 items-stretch">
             {/* CALENDÁRIO */}
             <div className="min-w-0">
-              <div className="h-full rounded-[20px] border border-[#EDE7E1] bg-white p-3 md:p-5 shadow-sm">
-                <div className="flex items-center justify-between px-2 pt-1 mb-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-[#2B1F19]">Calendário</h3>
-                    <p className="text-xs text-[#9A8B80] mt-1">Os teus compromissos e eventos.</p>
-                  </div>
-
-                  <span className="w-9 h-9 rounded-full bg-[#FCEDEC] flex items-center justify-center text-[#CE5B5E] text-lg">
-                    ◷
-                  </span>
-                </div>
-
-                <CalendarWidget />
-              </div>
+              <CalendarWidget />
             </div>
 
             {/* BIBLIOTECA */}
@@ -254,17 +241,11 @@ function Dashboard() {
         {/* ATALHOS */}
         <section>
           <div className="mb-6">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#CE5B5E] font-semibold mb-2">
-              Gestão do percurso
-            </p>
-
             <h2 className="text-2xl md:text-[28px] font-semibold tracking-tight">
-              Continua o teu trabalho
+              Gestão de Portefólio
             </h2>
 
-            <p className="text-sm text-[#897B72] mt-2">
-              Acede rapidamente às diferentes áreas do teu espaço.
-            </p>
+            <p className="text-sm text-[#897B72] mt-2">Páginas</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

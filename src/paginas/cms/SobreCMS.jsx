@@ -50,7 +50,7 @@ function SobreCMS() {
           </p>
           <h1 className="mt-2 text-3xl font-semibold text-gray-900">Sobre Mim</h1>
           <p className="mt-2 text-sm text-gray-500">
-            Gere os conteúdos apresentados na tua página Sobre Mim.
+            Gere os conteúdos apresentados na página Sobre Mim.
           </p>
         </div>
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import CMSNavbar from "./CMSNavbar";
 import styles from "../cms_css/CMSLayout.module.css";
 
@@ -7,6 +7,10 @@ function CMSLayout({ onLogout, user }) {
   const [sidebarPinned, setSidebarPinned] = useState(false);
   const [sidebarHovered, setSidebarHovered] = useState(false);
   const [manualClosed, setManualClosed] = useState(false);
+
+  const location = useLocation();
+
+  const isSobreProjeto = location.pathname === "/cms/sobre-projeto";
 
   const sidebarOpen = sidebarPinned || (sidebarHovered && !manualClosed);
 
@@ -41,7 +45,7 @@ function CMSLayout({ onLogout, user }) {
       />
 
       <main className={styles.main}>
-        <div className={styles.content}>
+        <div className={`${styles.content} ${isSobreProjeto ? styles.fullPageContent : ""}`}>
           <Outlet />
         </div>
       </main>

@@ -539,6 +539,7 @@ function isOutOfScope(book) {
 
   if (book.language) {
     const language = book.language.slice(0, 2).toLowerCase();
+
     if (!ALLOWED_LANGUAGES.includes(language)) return true;
   }
 
@@ -597,6 +598,7 @@ function calculateTopicalScore(book, config) {
 
   const hasNegativeTerm = config.negativeKeywords.some((keyword) => {
     const term = normalizeText(keyword);
+
     return containsTerm(title, term) || containsTerm(categories, term);
   });
 
@@ -615,6 +617,7 @@ function matchesUserQuery(book, userQuery) {
   }
 
   const title = normalizeText(`${book.title} ${book.subtitle}`);
+
   const fullText = normalizeText(`${title} ${book.categories.join(" ")} ${book.description}`);
 
   return {
@@ -633,6 +636,7 @@ function calculateRecencyScore(book, config) {
     if (age <= 6) return 2;
     if (age <= 10) return 0;
     if (age > 15) return -4;
+
     return -2;
   }
 
@@ -661,8 +665,6 @@ function calculateRelevance(book, config, userQuery = "") {
   const topicalScore = calculateTopicalScore(book, config);
   const queryMatch = matchesUserQuery(book, userQuery);
 
-  // Uma correspondência clara no título permite uma pesquisa direta,
-  // mesmo quando a Google Books fornece poucos metadados temáticos.
   if (topicalScore < MIN_TOPICAL_SCORE && !queryMatch.inTitle) {
     return -Infinity;
   }
@@ -815,22 +817,18 @@ function buildSearchTerms(cleanQuery, category) {
   const config = CATEGORY_CONFIG[category];
 
   if (config) {
-    // A pesquisa livre é independente das pesquisas temáticas.
-    // Assim, não obrigamos o livro a corresponder a duas expressões.
     return cleanQuery ? [cleanQuery, ...config.queries] : config.queries;
   }
 
   if (cleanQuery) {
-    // Pesquisa geral: não acrescentamos filtros subject obrigatórios.
     return [cleanQuery];
   }
 
-  // Sem pesquisa nem categoria: amostra das diferentes áreas.
   return Object.values(CATEGORY_CONFIG).map((item) => item.queries[0]);
 }
 
 /* -------------------------------------------------------------------------- */
-/*  API pública                                                               */
+/*  API pública - Pesquisa de livros                                          */
 /* -------------------------------------------------------------------------- */
 
 export async function searchBooks({
@@ -841,6 +839,7 @@ export async function searchBooks({
   orderBy = "relevance",
 } = {}) {
   const cleanQuery = String(query || "").trim();
+
   const config = CATEGORY_CONFIG[category] || {
     keywords: Object.values(CATEGORY_CONFIG).flatMap((item) => item.keywords),
     negativeKeywords: [],
@@ -865,6 +864,7 @@ export async function searchBooks({
         term,
         startIndex: safeStartIndex,
         maxResults: resultsPerTerm,
+        orderBy,
       })
     )
   );
@@ -909,22 +909,31 @@ export async function searchBooks({
     .slice(0, safeMaxResults)
     .map(({ relevanceScore, ...book }) => book);
 
+  // Avançar o índice para a próxima pesquisa.
+  const nextStartIndex = safeStartIndex + resultsPerTerm;
+
+  // Verificar se alguma pesquisa ainda tem resultados disponíveis.
+  const hasMore = successfulResponses.some(
+    (response) => (response.totalItems || 0) > nextStartIndex
+  );
+
   return {
-    // Este total é uma estimativa: a API devolve totais por pesquisa.
     totalItems: Math.max(0, ...successfulResponses.map((response) => response.totalItems || 0)),
 
     visibleItems: finalBooks.length,
     books: finalBooks,
 
-    // Indica que existem mais candidatos no conjunto já recebido.
-    // Não garante que a API tenha mais resultados por carregar.
-    hasMore: rankedBooks.length > safeMaxResults,
+    startIndex: safeStartIndex,
+    nextStartIndex,
+    hasMore,
 
     partialResults: successfulResponses.length < searchTerms.length,
   };
 }
 
+/* -------------------------------------------------------------------------- */
 /*  Detalhes de um livro                                                      */
+/* -------------------------------------------------------------------------- */
 
 export async function getBookById(bookId) {
   if (!bookId) {

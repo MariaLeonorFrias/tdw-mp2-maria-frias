@@ -36,6 +36,9 @@ const Dashboard = lazy(() => import("./paginas/cms/Dashboard"));
 const LivrosHub = lazy(() => import("./paginas/cms/LivrosHub"));
 const PerfilCMS = lazy(() => import("./paginas/cms/PerfilCMS"));
 
+// Página estática sobre o PortefólioHub
+const SobreProjeto = lazy(() => import("./paginas/cms/SobreProjeto.jsx"));
+
 const Pagina404 = lazy(() => import("./paginas/Pagina404"));
 
 // Repor o scroll no início sempre que muda de página
@@ -214,6 +217,8 @@ function App() {
                   <Route path="/cms/livros" element={<LivrosHub />} />
 
                   <Route path="/cms/sobre" element={<SobreCMS />} />
+
+                  <Route path="/cms/sobre-projeto" element={<SobreProjeto />} />
 
                   <Route path="/cms" element={<Dashboard />} />
 
