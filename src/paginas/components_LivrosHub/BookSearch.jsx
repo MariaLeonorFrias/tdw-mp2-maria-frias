@@ -5,58 +5,66 @@ function BookSearch({
   onQueryChange,
   category,
   onCategoryChange,
-  categories,
-  onSearch,
+  categories = [],
   loading,
 }) {
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    onSearch();
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="flex-1 relative">
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Pesquisar por título, autor ou tema..."
-            className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm outline-none focus:border-black transition-colors"
-          />
-        </div>
+    <section className="lh-search">
+      {/* Campo de pesquisa */}
+      <div className="lh-search-field">
+        <svg
+          className="lh-search-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
 
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder="Pesquisar livros, autores ou temas..."
+          aria-label="Pesquisar livros por título, autor ou tema"
+        />
+
+        {loading && (
+          <span className="lh-search-loading" aria-live="polite">
+            A pesquisar
+          </span>
+        )}
+      </div>
+
+      {/* Filtros de categoria */}
+      <div className="lh-category-list" aria-label="Filtrar livros por categoria">
         <button
-          type="submit"
-          disabled={loading}
-          className="bg-black text-white rounded-lg px-7 py-3 text-sm hover:bg-gray-800 disabled:opacity-50 transition-colors"
+          type="button"
+          className={`lh-category-button ${!category ? "is-active" : ""}`}
+          onClick={() => onCategoryChange("")}
+          aria-pressed={!category}
         >
-          {loading ? "A pesquisar..." : "Pesquisar"}
+          Todas
         </button>
+
+        {categories.map((item) => (
+          <button
+            type="button"
+            key={item}
+            className={`lh-category-button ${category === item ? "is-active" : ""}`}
+            onClick={() => onCategoryChange(item)}
+            aria-pressed={category === item}
+          >
+            {item}
+          </button>
+        ))}
       </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <label htmlFor="book-category" className="text-sm text-gray-500">
-          Categoria:
-        </label>
-
-        <select
-          id="book-category"
-          value={category}
-          onChange={(event) => onCategoryChange(event.target.value)}
-          className="border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white outline-none focus:border-black"
-        >
-          <option value="">Todas as categorias</option>
-
-          {categories.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </div>
-    </form>
+    </section>
   );
 }
 

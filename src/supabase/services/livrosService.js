@@ -355,6 +355,7 @@ const CATEGORY_CONFIG = {
   },
 };
 
+
 const TRUSTED_PUBLISHERS = [
   "o reilly",
   "manning",
@@ -521,6 +522,7 @@ function formatBook(book) {
   };
 }
 
+
 /* -------------------------------------------------------------------------- */
 /*  Filtros e relevância                                                      */
 /* -------------------------------------------------------------------------- */
@@ -529,16 +531,25 @@ function isOutOfScope(book) {
   const title = normalizeText(`${book.title} ${book.subtitle}`);
   const categories = normalizeText(book.categories.join(" "));
 
-  if (EXCLUDED_TITLE_TERMS.some((term) => containsTerm(title, normalizeText(term)))) {
+  if (
+    EXCLUDED_TITLE_TERMS.some((term) =>
+      containsTerm(title, normalizeText(term))
+    )
+  ) {
     return true;
   }
 
-  if (EXCLUDED_GOOGLE_CATEGORIES.some((term) => containsTerm(categories, normalizeText(term)))) {
+  if (
+    EXCLUDED_GOOGLE_CATEGORIES.some((term) =>
+      containsTerm(categories, normalizeText(term))
+    )
+  ) {
     return true;
   }
 
   if (book.language) {
     const language = book.language.slice(0, 2).toLowerCase();
+
     if (!ALLOWED_LANGUAGES.includes(language)) return true;
   }
 
@@ -591,12 +602,17 @@ function calculateTopicalScore(book, config) {
     score += 2;
   }
 
-  if (config.trustedAuthors.some((author) => containsTerm(authors, normalizeText(author)))) {
+  if (
+    config.trustedAuthors.some((author) =>
+      containsTerm(authors, normalizeText(author))
+    )
+  ) {
     score += 5;
   }
 
   const hasNegativeTerm = config.negativeKeywords.some((keyword) => {
     const term = normalizeText(keyword);
+
     return containsTerm(title, term) || containsTerm(categories, term);
   });
 
@@ -615,7 +631,10 @@ function matchesUserQuery(book, userQuery) {
   }
 
   const title = normalizeText(`${book.title} ${book.subtitle}`);
-  const fullText = normalizeText(`${title} ${book.categories.join(" ")} ${book.description}`);
+
+  const fullText = normalizeText(
+    `${title} ${book.categories.join(" ")} ${book.description}`
+  );
 
   return {
     inTitle: tokens.every((token) => containsTerm(title, token)),
@@ -633,6 +652,7 @@ function calculateRecencyScore(book, config) {
     if (age <= 6) return 2;
     if (age <= 10) return 0;
     if (age > 15) return -4;
+
     return -2;
   }
 
@@ -661,8 +681,6 @@ function calculateRelevance(book, config, userQuery = "") {
   const topicalScore = calculateTopicalScore(book, config);
   const queryMatch = matchesUserQuery(book, userQuery);
 
-  // Uma correspondência clara no título permite uma pesquisa direta,
-  // mesmo quando a Google Books fornece poucos metadados temáticos.
   if (topicalScore < MIN_TOPICAL_SCORE && !queryMatch.inTitle) {
     return -Infinity;
   }
@@ -674,7 +692,11 @@ function calculateRelevance(book, config, userQuery = "") {
 
   const publisher = normalizeText(book.publisher);
 
-  if (TRUSTED_PUBLISHERS.some((name) => publisher.includes(normalizeText(name)))) {
+  if (
+    TRUSTED_PUBLISHERS.some((name) =>
+      publisher.includes(normalizeText(name))
+    )
+  ) {
     score += 2;
   }
 
@@ -712,7 +734,11 @@ function getDuplicateKey(book) {
 
   if (book.id) return `id:${book.id}`;
 
-  return ["title", normalizeText(book.title), normalizeText(book.authors[0] || "")].join(":");
+  return [
+    "title",
+    normalizeText(book.title),
+    normalizeText(book.authors[0] || ""),
+  ].join(":");
 }
 
 function removeDuplicateBooks(books) {
@@ -730,13 +756,16 @@ function removeDuplicateBooks(books) {
   return Array.from(uniqueBooks.values());
 }
 
+
 /* -------------------------------------------------------------------------- */
 /*  Pedidos à Google Books API                                                */
 /* -------------------------------------------------------------------------- */
 
 function buildApiUrl(path = "", params = {}) {
   if (!API_KEY) {
-    throw new Error("A chave da Google Books API não foi encontrada. Verifica o ficheiro .env.");
+    throw new Error(
+      "A chave da Google Books API não foi encontrada. Verifica o ficheiro .env."
+    );
   }
 
   const searchParams = new URLSearchParams({
@@ -775,7 +804,9 @@ async function fetchGoogleBooks(url) {
     }
 
     if (response.status === 429) {
-      throw new Error("Foram realizadas demasiadas pesquisas. Aguarda um pouco e tenta novamente.");
+      throw new Error(
+        "Foram realizadas demasiadas pesquisas. Aguarda um pouco e tenta novamente."
+      );
     }
 
     throw new Error("Não foi possível carregar os livros. Tenta novamente.");
@@ -795,7 +826,12 @@ async function fetchGoogleBooks(url) {
   return data;
 }
 
-async function searchBooksByTerm({ term, startIndex, maxResults, orderBy = "relevance" }) {
+async function searchBooksByTerm({
+                                   term,
+                                   startIndex,
+                                   maxResults,
+                                   orderBy = "relevance",
+                                 }) {
   const url = buildApiUrl("", {
     q: term,
     startIndex: String(startIndex),
@@ -815,23 +851,20 @@ function buildSearchTerms(cleanQuery, category) {
   const config = CATEGORY_CONFIG[category];
 
   if (config) {
-    // A pesquisa livre é independente das pesquisas temáticas.
-    // Assim, não obrigamos o livro a corresponder a duas expressões.
     return cleanQuery ? [cleanQuery, ...config.queries] : config.queries;
   }
 
   if (cleanQuery) {
-    // Pesquisa geral: não acrescentamos filtros subject obrigatórios.
     return [cleanQuery];
   }
 
-  // Sem pesquisa nem categoria: amostra das diferentes áreas.
   return Object.values(CATEGORY_CONFIG).map((item) => item.queries[0]);
 }
 
 /* -------------------------------------------------------------------------- */
-/*  API pública                                                               */
+/*  API pública - Pesquisa de livros                                          */
 /* -------------------------------------------------------------------------- */
+
 
 export async function searchBooks({
   query = "",
@@ -841,6 +874,7 @@ export async function searchBooks({
   orderBy = "relevance",
 } = {}) {
   const cleanQuery = String(query || "").trim();
+
   const config = CATEGORY_CONFIG[category] || {
     keywords: Object.values(CATEGORY_CONFIG).flatMap((item) => item.keywords),
     negativeKeywords: [],
@@ -865,6 +899,7 @@ export async function searchBooks({
         term,
         startIndex: safeStartIndex,
         maxResults: resultsPerTerm,
+        orderBy,
       })
     )
   );
@@ -909,22 +944,31 @@ export async function searchBooks({
     .slice(0, safeMaxResults)
     .map(({ relevanceScore, ...book }) => book);
 
+  // Avançar o índice para a próxima pesquisa.
+  const nextStartIndex = safeStartIndex + resultsPerTerm;
+
+  // Verificar se alguma pesquisa ainda tem resultados disponíveis.
+  const hasMore = successfulResponses.some(
+    (response) => (response.totalItems || 0) > nextStartIndex
+  );
+
   return {
-    // Este total é uma estimativa: a API devolve totais por pesquisa.
     totalItems: Math.max(0, ...successfulResponses.map((response) => response.totalItems || 0)),
 
     visibleItems: finalBooks.length,
     books: finalBooks,
 
-    // Indica que existem mais candidatos no conjunto já recebido.
-    // Não garante que a API tenha mais resultados por carregar.
-    hasMore: rankedBooks.length > safeMaxResults,
+    startIndex: safeStartIndex,
+    nextStartIndex,
+    hasMore,
 
     partialResults: successfulResponses.length < searchTerms.length,
   };
 }
 
+/* -------------------------------------------------------------------------- */
 /*  Detalhes de um livro                                                      */
+/* -------------------------------------------------------------------------- */
 
 export async function getBookById(bookId) {
   if (!bookId) {
@@ -937,6 +981,7 @@ export async function getBookById(bookId) {
   return formatBook(data);
 }
 
+
 /* -------------------------------------------------------------------------- */
 /*  Biblioteca pessoal - Supabase                                             */
 /* -------------------------------------------------------------------------- */
@@ -945,7 +990,9 @@ function getAuthenticatedUserId() {
   const user = auth.currentUser;
 
   if (!user) {
-    throw new Error("Tens de iniciar sessão para aceder à tua biblioteca.");
+    throw new Error(
+      "Tens de iniciar sessão para aceder à tua biblioteca."
+    );
   }
 
   return user.uid;
@@ -964,7 +1011,8 @@ function formatBookForLibrary(book, userId, collections = {}) {
     published_date: book.publishedDateRaw || book.publishedDate || null,
     categories: book.categories || [],
     reference_text: collections.referenceText || null,
-    external_url: collections.externalUrl || book.infoLink || book.previewLink || null,
+    external_url:
+      collections.externalUrl || book.infoLink || book.previewLink || null,
     is_favorite: Boolean(collections.isFavorite),
     is_bibliography: Boolean(collections.isBibliography),
     updated_at: new Date().toISOString(),
@@ -995,7 +1043,9 @@ export async function getUserLibrary({ collection } = {}) {
   const { data, error } = await request;
 
   if (error) {
-    throw new Error(`Não foi possível carregar a biblioteca: ${error.message}`);
+    throw new Error(
+      `Não foi possível carregar a biblioteca: ${error.message}`
+    );
   }
 
   return data || [];
@@ -1007,7 +1057,12 @@ export async function getUserLibrary({ collection } = {}) {
  */
 export async function saveBookToLibrary(
   book,
-  { isFavorite = false, isBibliography = false, referenceText = null, externalUrl = null } = {}
+  {
+    isFavorite = false,
+    isBibliography = false,
+    referenceText = null,
+    externalUrl = null,
+  } = {}
 ) {
   const userId = getAuthenticatedUserId();
 
@@ -1055,17 +1110,25 @@ export async function saveBookToLibrary(
         .single();
 
       if (error) {
-        throw new Error(`Não foi possível atualizar o livro: ${error.message}`);
+        throw new Error(
+          `Não foi possível atualizar o livro: ${error.message}`
+        );
       }
 
       return data;
     }
   }
 
-  const { data, error } = await supabase.from("library_items").insert(bookData).select().single();
+  const { data, error } = await supabase
+    .from("library_items")
+    .insert(bookData)
+    .select()
+    .single();
 
   if (error) {
-    throw new Error(`Não foi possível guardar o livro: ${error.message}`);
+    throw new Error(
+      `Não foi possível guardar o livro: ${error.message}`
+    );
   }
 
   return data;
@@ -1075,7 +1138,10 @@ export async function saveBookToLibrary(
  * Altera a pertença de um livro às coleções.
  * Se deixar de pertencer a ambas, o registo é eliminado.
  */
-export async function updateBookCollections(bookId, { isFavorite, isBibliography } = {}) {
+export async function updateBookCollections(
+  bookId,
+  { isFavorite, isBibliography } = {}
+) {
   const userId = getAuthenticatedUserId();
 
   if (!bookId) {
@@ -1090,13 +1156,20 @@ export async function updateBookCollections(bookId, { isFavorite, isBibliography
     .single();
 
   if (searchError) {
-    throw new Error(`Não foi possível encontrar o livro: ${searchError.message}`);
+    throw new Error(
+      `Não foi possível encontrar o livro: ${searchError.message}`
+    );
   }
 
-  const nextFavorite = isFavorite !== undefined ? isFavorite : existingBook.is_favorite;
+  const nextFavorite =
+    isFavorite !== undefined
+      ? isFavorite
+      : existingBook.is_favorite;
 
   const nextBibliography =
-    isBibliography !== undefined ? isBibliography : existingBook.is_bibliography;
+    isBibliography !== undefined
+      ? isBibliography
+      : existingBook.is_bibliography;
 
   if (!nextFavorite && !nextBibliography) {
     return removeBookFromLibrary(bookId);
@@ -1115,7 +1188,9 @@ export async function updateBookCollections(bookId, { isFavorite, isBibliography
     .single();
 
   if (error) {
-    throw new Error(`Não foi possível atualizar as coleções: ${error.message}`);
+    throw new Error(
+      `Não foi possível atualizar as coleções: ${error.message}`
+    );
   }
 
   return data;
@@ -1138,8 +1213,11 @@ export async function removeBookFromLibrary(bookId) {
     .eq("user_id", userId);
 
   if (error) {
-    throw new Error(`Não foi possível remover o livro: ${error.message}`);
+    throw new Error(
+      `Não foi possível remover o livro: ${error.message}`
+    );
   }
 
   return true;
 }
+
