@@ -18,8 +18,19 @@ export async function getCalendarEvents(accessToken, startDate, endDate) {
   );
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || "Erro ao consultar o Google Calendar.");
+    let errorMessage = "Erro ao consultar o Google Calendar.";
+
+    try {
+      const error = await response.json();
+      errorMessage = error.error?.message || errorMessage;
+    } catch {
+      // Mantém a mensagem genérica se a resposta não for JSON.
+    }
+
+    const error = new Error(errorMessage);
+    error.status = response.status;
+
+    throw error;
   }
 
   const data = await response.json();
