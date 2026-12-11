@@ -54,6 +54,7 @@ function CMSNavbar({ onLogout, user, isOpen, onToggle, onMouseEnter, onMouseLeav
       <div className={styles.brandArea}>
         <Link to="/cms" className={styles.brand} title="Career Hub">
           <img src={logotipo} alt="Logótipo Career Hub" className={styles.brandLogo} />
+
           {isOpen && (
             <span className={styles.brandName}>
               Portefólio Hub<span className={styles.brandDot}>.</span>
@@ -94,6 +95,7 @@ function CMSNavbar({ onLogout, user, isOpen, onToggle, onMouseEnter, onMouseLeav
 
           <NavLink to="/cms" end className={navLinkClass} title={!isOpen ? "Dashboard" : undefined}>
             <i className={`fa-solid fa-chart-pie ${styles.navIcon}`} aria-hidden="true" />
+
             {isOpen && <span className={styles.navLabel}>Dashboard</span>}
           </NavLink>
         </div>
@@ -134,11 +136,21 @@ function CMSNavbar({ onLogout, user, isOpen, onToggle, onMouseEnter, onMouseLeav
           )}
         </Link>
 
+        {/* Sobre o PortefólioHub */}
+        <Link to="/cms/sobre-projeto" className={styles.footerAction}>
+          <i className="fa-solid fa-circle-info" aria-hidden="true" />
+
+          {isOpen && <span>Sobre o PortefólioHub</span>}
+        </Link>
+
+        {/* Ver portefólio público */}
         <Link to="/" className={styles.footerAction} title={!isOpen ? "Ver portefólio" : undefined}>
           <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+
           {isOpen && <span>Ver portefólio</span>}
         </Link>
 
+        {/* Terminar sessão */}
         <button
           type="button"
           onClick={onLogout}
@@ -146,6 +158,7 @@ function CMSNavbar({ onLogout, user, isOpen, onToggle, onMouseEnter, onMouseLeav
           title={!isOpen ? "Terminar sessão" : undefined}
         >
           <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />
+
           {isOpen && <span>Terminar sessão</span>}
         </button>
       </div>

@@ -37,3 +37,22 @@
     padding: 28px 20px 40px;
   }
 }
+/* Página Sobre o PortefólioHub: ocupar toda a área do CMS */
+.main:has(.fullPageContent) {
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.content.fullPageContent {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
